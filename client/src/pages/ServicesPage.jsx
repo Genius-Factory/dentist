@@ -1,15 +1,14 @@
 import DentistProfile from '../components/DentistProfile'
 import { useEffect, useState } from 'react'
-import { useAuth } from '@clerk/clerk-react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, BadgeCheck, CalendarDays, Check, ChevronRight, ClipboardCheck,
   HeartHandshake, LoaderCircle, ShieldCheck, SmilePlus, Sparkles, Stethoscope, Syringe, X,
 } from 'lucide-react'
-import ServiceCard from '../components/ServiceCard'
+import ServiceCarousel from '../components/ServiceCarousel'
 import serviceHero from '../assets/services/dental-services-hero.png'
 import clinicVisit from '../assets/clinic-visit.png'
-import { getServices } from '../lib/recordsApi'
+import { getPublicServices } from '../lib/recordsApi'
 
 const categoryIcons = {
   'Preventive Care': Sparkles, Restorative: ShieldCheck, Cosmetic: SmilePlus,
@@ -41,7 +40,6 @@ const highlights = [
 ]
 
 export default function ServicesPage() {
-  const { getToken } = useAuth()
   const [selectedCategory, setSelectedCategory] = useState('All Services')
   const [selectedService, setSelectedService] = useState(null)
   const [services, setServices] = useState([])
@@ -52,12 +50,12 @@ export default function ServicesPage() {
 
   useEffect(() => {
     let active = true
-    getServices(getToken)
+    getPublicServices()
       .then((items) => active && setServices(items.filter((service) => service.status === 'active').map(catalogueService)))
-      .catch((loadError) => active && setError(loadError.message || 'Could not load services.'))
+      .catch(() => active && setError('We could not load our services. Please refresh the page to try again.'))
       .finally(() => active && setLoading(false))
     return () => { active = false }
-  }, [getToken])
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event) => event.key === 'Escape' && setSelectedService(null)
@@ -87,10 +85,11 @@ export default function ServicesPage() {
 
       <section className="services-catalogue" aria-labelledby="catalogue-title">
         <div className="catalogue-heading"><div><p className="section-label">Explore your options</p><h2 id="catalogue-title">Dental care that meets you where you are.</h2></div><p>Simple, transparent service information to help you plan your visit with confidence.</p></div>
-        <div className="service-filters" aria-label="Filter services by category">
+        {categories.length > 2 && <div className="service-filters" aria-label="Filter services by category">
           {categories.map((category) => <button type="button" key={category} onClick={() => setSelectedCategory(category)} className={selectedCategory === category ? 'is-active' : ''} aria-pressed={selectedCategory === category}>{category}</button>)}
-        </div>
-        {loading ? <div className="services-empty"><LoaderCircle className="mx-auto animate-spin" size={32} /><h3>Loading services</h3><p>Getting the clinic&apos;s current service catalogue.</p></div> : error ? <div className="services-empty"><SmilePlus size={32} /><h3>Services are unavailable</h3><p>{error}</p></div> : visibleServices.length ? <div className="service-card-grid">{visibleServices.map((service) => <ServiceCard key={service.id} service={service} onLearnMore={setSelectedService} placeholderImage={placeholderServiceImage} />)}</div> : <div className="services-empty"><SmilePlus size={32} /><h3>No services found</h3><p>Try another category to explore our complete range of care.</p></div>}
+        </div>}
+        {!loading && !error && categories.length > 2 && <p role="status" className="mb-4 text-sm text-slate-500">Showing {visibleServices.length} {selectedCategory === 'All Services' ? '' : `${selectedCategory} `}{visibleServices.length === 1 ? 'service' : 'services'}{selectedCategory === 'All Services' ? ' across all categories.' : '.'}</p>}
+        {loading ? <div className="services-empty"><LoaderCircle className="mx-auto animate-spin" size={32} /><h3>Loading services</h3><p>Getting the clinic&apos;s current service catalogue.</p></div> : error ? <div className="services-empty"><SmilePlus size={32} /><h3>Services are unavailable</h3><p>{error}</p></div> : visibleServices.length ? <ServiceCarousel key={selectedCategory} services={visibleServices} onLearnMore={setSelectedService} placeholderImage={placeholderServiceImage} className={categories.length <= 2 ? 'mt-6' : ''} /> : <div className="services-empty"><SmilePlus size={32} /><h3>No services found</h3><p>Try another category to explore our complete range of care.</p></div>}
       </section>
 
       <section className="appointment-banner" aria-labelledby="appointment-title">

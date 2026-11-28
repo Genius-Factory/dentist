@@ -447,7 +447,7 @@ export default function PatientDetailsPage({ forceCreate = false }) {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-2xl font-semibold text-slate-950">{getFullName(selectedProfile)}</h2>
-                  <p className="mt-2 text-sm text-slate-500">Member ID: {selectedProfile.id.slice(0, 8).toUpperCase()}</p>
+                  <p className="mt-2 text-sm text-slate-500">Client ID: {selectedProfile.id.slice(0, 8).toUpperCase()}</p>
                 </div>
               </div>
               <dl className="mt-6 grid gap-4 text-sm text-slate-600 sm:grid-cols-[110px_minmax(0,1fr)]">

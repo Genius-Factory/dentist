@@ -12,6 +12,8 @@ function notFound(req, res, next) {
 }
 
 function publicStatus(error) {
+  if (['42703', '42P01', 'ECONNREFUSED', 'ETIMEDOUT', 'EAI_AGAIN', 'ENOTFOUND', '57P03', '53300'].includes(error.code) || /^08/.test(error.code || '')) return 503;
+  if (error.code === '23503') return 409;
   if (error.code === '23514' && /^(This service is unavailable|Transfer upcoming appointments)/.test(error.message)) return 409;
   if (error.type === 'entity.parse.failed') return 400;
   if (error.type === 'entity.too.large') return 413;
@@ -22,11 +24,14 @@ function publicStatus(error) {
 }
 
 function publicMessage(error, status) {
-  if (error.type === 'entity.parse.failed') return 'Request body must be valid JSON';
-  if (error.type === 'entity.too.large') return 'Request payload is too large';
+  if (['42703', '42P01'].includes(error.code)) return 'This feature needs attention from our team. Please contact support so we can help you continue.';
+  if (status === 503) return 'We are having trouble connecting right now. Please try again in a few minutes.';
+  if (error.code === '23503') return 'A selected record is no longer available or is still in use. Refresh the page, check your selections, and try again.';
+  if (error.type === 'entity.parse.failed') return 'We could not read the information you sent. Please refresh the page and try again.';
+  if (error.type === 'entity.too.large') return 'The information you sent is too large. Please use a smaller file and try again.';
   if (error.code === '23505') return 'A record with this value already exists';
   if (status < 500) return error.message || 'Request failed';
-  return 'Server error';
+  return 'Something went wrong on our side. Please try again in a few minutes. If it keeps happening, contact support.';
 }
 
 function errorHandler(error, req, res, next) {

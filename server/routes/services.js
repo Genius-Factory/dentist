@@ -54,10 +54,8 @@ async function replaceDentists(client, serviceId, dentistIds) {
     WHERE service_ids ? $1 OR id::text = ANY($2::text[])`, [serviceId, dentistIds]);
 }
 
-router.use(authenticate, syncUser);
-router.get('/', async (req, res) => {
-  const isAdmin = adminRoles.includes(req.userRole);
-  const result = await db.query(`${selectServices}${isAdmin ? '' : " WHERE s.status = 'active'"}${serviceGroup}`);
+router.get('/catalogue', async (req, res) => {
+  const result = await db.query(`${selectServices} WHERE s.status = 'active'${serviceGroup}`);
   res.json(result.rows.map(camelService));
 });
 router.get('/team', async (req, res) => {
@@ -66,6 +64,12 @@ router.get('/team', async (req, res) => {
     FROM (${directory}) p
     ORDER BY p.name, p.id`);
   res.json(result.rows);
+});
+router.use(authenticate, syncUser);
+router.get('/', async (req, res) => {
+  const isAdmin = adminRoles.includes(req.userRole);
+  const result = await db.query(`${selectServices}${isAdmin ? '' : " WHERE s.status = 'active'"}${serviceGroup}`);
+  res.json(result.rows.map(camelService));
 });
 router.get('/dentists', requireRole('admin', 'superadmin'), async (req, res) => {
   const result = await db.query("SELECT id, concat_ws(' ',first_name,last_name) AS name, status FROM doctors ORDER BY name");

@@ -11,7 +11,10 @@ function friendlyError(response, body) {
 
 async function request(getToken, path, options = {}) {
   let response
-  try { response = await fetch(`${API_URL}${path}`, { ...options, headers: { Authorization: `Bearer ${await getToken()}`, ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } }) } catch { throw Object.assign(new Error('We could not reach the clinic server. Check your connection and try again.'), { status: 0 }) }
+  try {
+    const token = await getToken()
+    response = await fetch(`${API_URL}${path}`, { ...options, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } })
+  } catch { throw Object.assign(new Error('We could not reach the clinic server. Check your connection and try again.'), { status: 0 }) }
   const body = await response.json().catch(() => {
     if (response.ok) throw Object.assign(new Error('The server response could not be confirmed.'), { status: 0 })
     return {}
@@ -51,8 +54,9 @@ export const getClinicSettings = (getToken) => request(getToken, '/api/records/s
 export const updateClinicSettings = (getToken, settings) => request(getToken, '/api/records/settings', { method: 'PUT', body: JSON.stringify(settings) })
 export const getAvailability = (getToken, { date, serviceId, dentistId, excludeId }) => request(getToken, `/api/records/availability?${new URLSearchParams({ date, serviceId, dentistId, ...(excludeId ? { excludeId } : {}) })}`)
 export const getUsers = (getToken) => request(getToken, '/api/users')
-export const getTeam = (getToken) => request(getToken, '/api/services/team')
+export const getTeam = () => request(async () => null, '/api/services/team')
 export const getServices = (getToken) => request(getToken, '/api/services')
+export const getPublicServices = () => request(async () => null, '/api/services/catalogue')
 export const getServiceDentists = (getToken) => request(getToken, '/api/services/dentists')
 export const getServiceUsage = (getToken, id) => request(getToken, `/api/services/${encodeURIComponent(id)}/usage`)
 export const transferServiceBookings = (getToken, fromId, targetServiceId) => request(getToken, `/api/services/${encodeURIComponent(fromId)}/transfer`, { method: 'POST', body: JSON.stringify({ targetServiceId }) })

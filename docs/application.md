@@ -42,7 +42,7 @@ All endpoints require Clerk authentication. Directory and appointment reads are 
 | `GET /api/doctors/:id/availability` | Read recurring clinic intervals |
 | `PUT /api/doctors/:id/availability` | Replace intervals with `{ intervals: [{ clinicId, weekday, startTime, endTime }] }` |
 
-Availability uses local wall-clock times per clinic. Time off records are persisted for scheduling integrations. The application currently has no user-to-clinic membership model, so clinic authorization is role-based and clinic filtering uses explicit clinic IDs; tenant isolation requires introducing memberships before operating separate customer tenants.
+Availability uses local wall-clock times per clinic. Time off records are persisted for scheduling integrations. The application currently has no user-to-clinic assignment model, so clinic authorization is role-based and clinic filtering uses explicit clinic IDs. Tenant isolation requires introducing clinic assignments before operating separate customer tenants.
 
 ## Read and regenerate this handbook
 
@@ -90,7 +90,7 @@ The client is a Vite single-page application, served on port 5173 by default in 
 
 The Express entry point loads dotenv, assigns a request ID, applies Helmet and CORS, parses JSON up to 4 MB, and installs Morgan logging. It mounts health, logging, users, records, and current-user endpoints, followed by not-found and centralized error middleware. The server does not serve the frontend build or this handbook.
 
-Protected record requests authenticate and synchronize the Clerk user before accessing records. Staff can read all profiles and appointments; members receive only their own records. There is no polling, WebSocket feed, scheduled worker, or separate service layer. Refresh a page to reload changes made by another user.
+Protected record requests authenticate and synchronize the Clerk user before accessing records. Staff can read all profiles and appointments; clients receive only their own records. There is no polling, WebSocket feed, scheduled worker, or separate service layer. Refresh a page to reload changes made by another user.
 
 ### Technology and source map
 
@@ -250,11 +250,11 @@ CORS combines all configured origins, trims whitespace, and removes trailing sla
 
 ## Roles and permissions
 
-The role hierarchy is `member < secretary < admin < superadmin`. The backend trims and lowercases role metadata; unknown roles fall back to member. Legacy `librarian` metadata is treated as member, and schema initialization changes old local librarian rows to member. Client normalization lowercases but does not trim; keep metadata values canonical.
+The role hierarchy is `client < secretary < admin < superadmin`. The backend trims and lowercases role metadata; unknown roles fall back to client. Client normalization lowercases but does not trim; keep metadata values canonical.
 
 ### Interface access
 
-| Screen or action | Member | Secretary | Admin | Superadmin |
+| Screen or action | Client | Secretary | Admin | Superadmin |
 | --- | --- | --- | --- | --- |
 | Sign in, own profile, reservation, own bookings | Yes | Yes | Yes | Yes |
 | Patient directory | No | Yes | Yes | Yes |
@@ -269,7 +269,7 @@ The role hierarchy is `member < secretary < admin < superadmin`. The backend tri
 
 Every authenticated user can create a profile or appointment. The server sets `user_id` to the authenticated caller, ignoring a supplied `userId`. Staff-created profiles and appointments therefore belong to the staff creator, even when the appointment refers to another user's patient profile. There is no owner reassignment endpoint.
 
-Members can list, update, or delete only their own applicable records; secretary/admin/superadmin can manage all profiles and appointments. The secretary's hidden create-profile control and the staff-hidden Edit Details control are interface restrictions, not API permission restrictions. There is no profile-deletion API.
+Clients can list, update, or delete only their own applicable records; secretary/admin/superadmin can manage all profiles and appointments. The secretary's hidden create-profile control and the staff-hidden Edit Details control are interface restrictions, not API permission restrictions. There is no profile-deletion API.
 
 Only admin and superadmin can manage services, assign staff users to those services, list users, or view the database inspector API. A service may be active or inactive; inactive services are hidden from patient booking and rejected by the appointment API. Administrators can manage another user only if their rank is strictly higher, and can assign only a lower-ranked role. Equal-rank accounts cannot manage one another.
 
@@ -320,7 +320,7 @@ The reservation form requires a selected profile and a reason of at least 10 cha
 
 ### Pending, approval, and archives
 
-Member submissions are marked pending by the client and receive an edit deadline 24 hours after creation. Editing retains the original deadline. The member UI enables editing and cancellation only while the request is pending and that deadline is in the future. Booked and archived appointment cards show the linked service name instead of the private reason-for-visit text. The page uses the appointment response's `serviceName` and falls back to the active services catalog when needed. Cancellation deletes the appointment record rather than setting a canceled status.
+Client submissions are marked pending by the client and receive an edit deadline 24 hours after creation. Editing retains the original deadline. The client UI enables editing and cancellation only while the request is pending and that deadline is in the future. Booked and archived appointment cards show the linked service name instead of the private reason-for-visit text. The page uses the appointment response's `serviceName` and falls back to the active services catalog when needed. Cancellation deletes the appointment record rather than setting a canceled status.
 
 Staff submissions are immediately marked approved by the client. The staff approval page lists requests, links patient details, and allows approval or decline. It records actor IDs and timestamps in the update payload.
 
@@ -421,7 +421,7 @@ Create requires `id` and a valid future `date`/`time`, plus the database's non-n
   "date": "2099-01-05",
   "time": "09:00",
   "status": "pending",
-  "requestedByRole": "member",
+  "requestedByRole": "client",
   "editableUntil": "2099-01-02T09:00:00.000Z",
   "approvedAt": null,
   "approvedBy": null,
@@ -491,7 +491,7 @@ users.id --< appointments.dentist_id (delete user: set null)
 | id | VARCHAR(255), primary key | Clerk user ID |
 | username | VARCHAR(255), unique | Clerk username or synchronization fallback |
 | email | VARCHAR(255), unique, not null | First Clerk email address |
-| role | VARCHAR(50), default member | Application role; no SQL role enum/check |
+| role | VARCHAR(50), default client | Application role; no SQL role enum/check |
 | created_at | TIMESTAMP, default NOW() | Local row creation |
 
 Synchronization fetches the Clerk user on each protected records request and applicable users/me requests. Username fallback order is Clerk username, public metadata username, first name, then email local part. It updates by ID; if absent, it tries matching by email before inserting. That transaction can still encounter uniqueness or foreign-key errors. Foreign keys do not declare ON UPDATE CASCADE, so reconciling an old user ID with dependent records needs care.
@@ -594,7 +594,7 @@ The log generator uses its default file paths or positional arguments; it does n
 | Photo fails | Check MIME type, 2 MiB size, raw upload body, proxy limits, and photo schema columns |
 | Appointment time appears inconsistent | Compare browser, server, and database timezones and the editable_until column type |
 | Appointment cannot be edited in UI | Check pending status and original 24-hour deadline; approved requests are locked in the UI |
-| Staff-created record missing from a member account | Ownership is assigned to the authenticated creator, not the selected patient owner |
+| Staff-created record missing from a client account | Ownership is assigned to the authenticated creator, not the selected patient owner |
 | Empty or stale lists | Inspect failed network calls and refresh; several pages only log fetch failures to console |
 | Log viewer empty with custom logging | Pass the actual LOG_FILE path as the generator's first argument |
 | Deep link returns host 404 | Configure the frontend host to rewrite SPA paths to index.html |
@@ -631,10 +631,10 @@ Use disposable records for the following manual test:
 1. Verify health, sign up/sign in, and trigger user synchronization.
 2. Create a complete profile, reload, and verify persistence.
 3. Upload and remove a supported photo, checking after reload.
-4. Submit a future member appointment and verify pending status and countdown.
+4. Submit a future client appointment and verify pending status and countdown.
 5. Edit and cancel a pending request within its window.
-6. Submit another request, approve/decline it as staff, and verify member and archive views.
-7. Confirm a second member cannot list or edit the first member's records.
+6. Submit another request, approve/decline it as staff, and verify client and archive views.
+7. Confirm a second client cannot list or edit the first client's records.
 8. Verify administrator hierarchy restrictions and dashboard/database access.
 9. Run the DB page's error-log test and inspect its request ID in logs.
 
