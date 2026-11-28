@@ -75,7 +75,7 @@ test('maps invalid JSON body errors to 400', () => {
   const { res } = runHandler(error);
 
   assert.strictEqual(res.statusCode, 400);
-  assert.strictEqual(res.body.error, 'Request body must be valid JSON');
+  assert.strictEqual(res.body.error, 'We could not read the information you sent. Please refresh the page and try again.');
 });
 
 test('maps large payload errors to 413', () => {
@@ -85,7 +85,7 @@ test('maps large payload errors to 413', () => {
   const { res } = runHandler(error);
 
   assert.strictEqual(res.statusCode, 413);
-  assert.strictEqual(res.body.error, 'Request payload is too large');
+  assert.strictEqual(res.body.error, 'The information you sent is too large. Please use a smaller file and try again.');
 });
 
 test('maps postgres unique violations to 409', () => {
@@ -102,8 +102,28 @@ test('hides server error details from the error field', () => {
   const { res } = runHandler(new Error('database password leaked in stack'));
 
   assert.strictEqual(res.statusCode, 500);
-  assert.strictEqual(res.body.error, 'Server error');
+  assert.match(res.body.error, /Something went wrong on our side/);
+  assert.ok(!res.body.error.includes('password'));
   assert.strictEqual(res.body.requestId, 'test-request-id');
+});
+
+test('explains a missing database update without exposing SQL details', () => {
+  for (const code of ['42703', '42P01']) {
+    const { res } = runHandler(Object.assign(new Error('column gender of relation doctors does not exist'), { code }));
+    assert.strictEqual(res.statusCode, 503);
+    assert.match(res.body.error, /needs attention from our team/);
+    assert.match(res.body.error, /support/);
+    assert.ok(!res.body.error.includes('gender'));
+  }
+});
+
+test('explains unavailable service and stale selections', () => {
+  const { res } = runHandler(Object.assign(new Error('connection refused'), { code: 'ECONNREFUSED' }));
+  assert.strictEqual(res.statusCode, 503);
+  assert.match(res.body.error, /try again in a few minutes/);
+  const conflict = runHandler(Object.assign(new Error('foreign key violation'), { code: '23503' })).res;
+  assert.strictEqual(conflict.statusCode, 409);
+  assert.match(conflict.body.error, /check your selections/);
 });
 
 test('forwards errors after headers are sent', () => {

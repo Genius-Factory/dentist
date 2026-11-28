@@ -37,9 +37,10 @@ test('shows a load error instead of demo dentists', async () => {
   expect((await screen.findByRole('alert')).textContent).toContain('Unable to load our team')
 })
 
-test('respects the existing authenticated API for signed-out visitors', () => {
+test('shows dentists to signed-out visitors', async () => {
   auth.isSignedIn = false
+  getTeam.mockResolvedValue([{ id: 'one', name: 'Dr. Smith', services: ['Cleaning'] }])
   open()
-  expect(screen.getByRole('link', { name: 'Sign in to meet our dentists' }).getAttribute('href')).toContain('redirect_url=%2Fabout')
-  expect(getTeam).not.toHaveBeenCalled()
+  expect(await screen.findByText('Dr. Smith')).toBeTruthy()
+  expect(getTeam).toHaveBeenCalled()
 })

@@ -58,6 +58,12 @@ CREATE TABLE IF NOT EXISTS appointments (
   created_at TIMESTAMP DEFAULT NOW(), updated_at TIMESTAMP DEFAULT NOW()
 );
 
+ALTER TABLE users ALTER COLUMN role SET DEFAULT 'client';
+UPDATE users SET role = 'client'
+WHERE role IS NOT NULL AND lower(trim(role)) NOT IN ('client', 'secretary', 'admin', 'superadmin');
+UPDATE appointments SET requested_by_role = 'client'
+WHERE requested_by_role IS NOT NULL AND lower(trim(requested_by_role)) NOT IN ('client', 'secretary', 'admin', 'superadmin');
+
 -- The bookable service catalog. Only active services are exposed to patients.
 CREATE TABLE IF NOT EXISTS services (
   id VARCHAR(255) PRIMARY KEY,

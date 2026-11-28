@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '@clerk/clerk-react'
 import { getTeam } from '../lib/recordsApi'
 import { Link } from 'react-router-dom'
-import DentistProfile from '../components/DentistProfile'
+import TeamCarousel from '../components/TeamCarousel'
 import PropTypes from 'prop-types'
 import {
   ArrowRight, CalendarDays, Check, CirclePlay, HeartHandshake, ShieldCheck,
@@ -51,41 +50,30 @@ function StatCard({ item }) {
   return <article className="about-stat-card"><span><Icon size={22} /></span><div><strong>{item.value}</strong><p>{item.label}</p></div></article>
 }
 
-function DoctorCard({ doctor }) {
-  return <article className="doctor-card">
-    <div><h3>{doctor.name}</h3><DentistProfile doctor={doctor} /><span>{doctor.services.join(', ')}</span>
-      {doctor.services.length > 0 && <Link to={`/reservation?dentistId=${encodeURIComponent(doctor.id)}`}>Book appointment <ArrowRight size={14} /></Link>}
-    </div>
-  </article>
-}
-
 function TestimonialCard({ testimonial }) {
   return <article className="testimonial-card"><div className="testimonial-top"><span className="avatar-initials">{testimonial.initials}</span><div><div className="stars" aria-label="Demo five-star rating">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={13} fill="currentColor" />)}</div><p>{testimonial.name}</p></div></div><blockquote>“{testimonial.quote}”</blockquote></article>
 }
 
 Eyebrow.propTypes = { children: PropTypes.node.isRequired }
 StatCard.propTypes = { item: PropTypes.shape({ value: PropTypes.string.isRequired, label: PropTypes.string.isRequired, icon: PropTypes.elementType.isRequired }).isRequired }
-DoctorCard.propTypes = { doctor: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, services: PropTypes.arrayOf(PropTypes.string).isRequired }).isRequired }
 TestimonialCard.propTypes = { testimonial: PropTypes.shape({ quote: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string.isRequired }).isRequired }
 
 export default function AboutPage() {
-  const { getToken, isLoaded, isSignedIn } = useAuth()
   const [doctors, setDoctors] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn) return
     let active = true
     setLoading(true)
     setError('')
-    getTeam(getToken).then((team) => {
+    getTeam().then((team) => {
       if (active) setDoctors(team)
     }).catch(() => {
       if (active) setError('Unable to load our team. Please try again later.')
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [getToken, isLoaded, isSignedIn])
+  }, [])
 
   return (
     <div className="about-page">
@@ -102,7 +90,7 @@ export default function AboutPage() {
       </section>
 
       <section className="team-reasons" id="team">
-        <article className="team-panel"><div className="team-intro"><Eyebrow>Meet our team</Eyebrow><h2>Expert care from people who care.</h2><p>Meet the dentists providing our services and find the care that fits your needs.</p><Link to="/services" className="about-text-link">Explore our services <ArrowRight size={15} /></Link></div><div className="doctor-grid">{!isLoaded ? <p role="status">Loading our team?</p> : !isSignedIn ? <p><Link to="/sign-in?redirect_url=%2Fabout">Sign in to meet our dentists</Link></p> : loading ? <p role="status">Loading our team?</p> : error ? <p role="alert">{error}</p> : doctors.length ? doctors.map((doctor) => <DoctorCard key={doctor.id} doctor={doctor} />) : <p>No dentists are available for booking right now.</p>}</div></article>
+        <article className="team-panel"><div className="team-intro"><Eyebrow>Meet our team</Eyebrow><h2>Expert care from people who care.</h2><p>Meet the dentists providing our services and find the care that fits your needs.</p><Link to="/services" className="about-text-link">Explore our services <ArrowRight size={15} /></Link></div><div className="team-roster">{loading ? <p role="status">Loading our team?</p> : error ? <p role="alert">{error}</p> : doctors.length ? <TeamCarousel doctors={doctors} /> : <p>No dentists are available for booking right now.</p>}</div></article>
         <article className="reasons-panel"><Eyebrow>Why choose us</Eyebrow><h2>More than a clinic — a better experience.</h2><p>From the first booking to continued care, our focus stays on making oral health feel more manageable.</p><ul>{reasons.map((reason) => <li key={reason}><Check size={16} />{reason}</li>)}</ul><Link to="/reservation" className="about-text-link">Start with an appointment <ArrowRight size={15} /></Link></article>
       </section>
 

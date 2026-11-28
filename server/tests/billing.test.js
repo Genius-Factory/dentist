@@ -98,8 +98,8 @@ test('billing API with real PostgreSQL transactions', { skip: process.env.BILLIN
       assert.equal(result.data.charge, null);
       assert.equal(result.data.appointment.price, '100.00');
       assert.equal((await call('/appointments/a', null, null)).status, 401);
-      assert.equal((await call('/appointments/a', null, 'member')).status, 403);
-      assert.equal((await call('/appointments/a/charge', { amount: '100', issuedDate: '2024-01-01' }, 'member')).status, 403);
+      assert.equal((await call('/appointments/a', null, 'client')).status, 403);
+      assert.equal((await call('/appointments/a/charge', { amount: '100', issuedDate: '2024-01-01' }, 'client')).status, 403);
       assert.equal((await call('/appointments/a', null, 'secretary')).status, 200);
       assert.equal((await call('/revenue?startDate=2024-01-01&endDate=2024-01-31', null, 'secretary')).status, 403);
     });

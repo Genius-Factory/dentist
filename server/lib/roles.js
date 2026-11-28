@@ -3,7 +3,7 @@ const ROLE_RANK = { client: 0, secretary: 1, admin: 2, superadmin: 3 };
 
 function normalizeRole(role) {
   const value = String(role || '').trim().toLowerCase();
-  return value === 'member' ? 'client' : (VALID_ROLES.includes(value) ? value : 'client');
+  return VALID_ROLES.includes(value) ? value : 'client';
 }
 
 function canManageUser(actorRole, targetRole) {

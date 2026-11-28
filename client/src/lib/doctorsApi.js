@@ -1,8 +1,25 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 async function request(getToken, path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers: { Authorization: `Bearer ${await getToken()}`, ...(options.body ? { 'Content-Type': 'application/json' } : {}) } })
+  const token = await getToken()
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...options, headers: { Authorization: `Bearer ${token}`, ...(options.body ? { 'Content-Type': 'application/json' } : {}) } })
+  } catch {
+    throw new Error('We could not connect. Please check your internet connection. If you were saving a doctor, check the doctors directory before trying again.')
+  }
   const body = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(body.error || 'Could not complete the request.')
+  if (!response.ok) {
+    const fallback = response.status === 401 ? 'Your session has expired. Please sign in again.'
+      : response.status === 403 ? 'You do not have permission to make this change. Please contact your administrator.'
+        : response.status === 413 ? 'The profile photo is too large. Choose a JPG, PNG, or WebP image up to 2 MB.'
+          : response.status >= 500 ? 'Something went wrong on our side. Please try again in a few minutes. If it keeps happening, contact support.'
+            : 'Could not complete the request. Please check the information and try again.'
+    const message = response.status < 500 && typeof body.error === 'string' && body.error.trim() && body.error !== 'Server error' ? body.error : fallback
+    const error = new Error(message)
+    error.status = response.status
+    error.requestId = body.requestId
+    throw error
+  }
   return body
 }
 export const listDoctors = (getToken, params = {}) => request(getToken, `/api/doctors?${new URLSearchParams(params)}`)
