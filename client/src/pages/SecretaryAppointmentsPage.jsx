@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth, useUser } from '@clerk/clerk-react'
+import { BadgeCheck, CalendarDays, Clock3, ClipboardList, UserRound, XCircle } from 'lucide-react'
 import {
   getBookingStatus,
   getStatusClasses,
@@ -10,7 +11,9 @@ import {
 } from '../lib/bookings'
 import { findProfileForBooking } from '../lib/patientProfiles'
 import { getAppointments, getProfiles, getServices, updateAppointment } from '../lib/recordsApi'
-import DatabaseLoading from '../components/DatabaseLoading'
+import AppointmentsLoading from '../components/AppointmentsLoading'
+import AppointmentsTabs from '../components/AppointmentsTabs'
+import PaginationControls from '../components/PaginationControls'
 import PaymentManager from '../components/PaymentManager'
 import { money } from '../lib/finance'
 
@@ -33,6 +36,7 @@ export default function SecretaryAppointmentsPage() {
   const [servicesById, setServicesById] = useState({})
   const [dentistsById, setDentistsById] = useState({})
   const [showArchived, setShowArchived] = useState(false)
+  const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const role = user?.publicMetadata?.role || 'client'
   const canApproveAppointments = isSecretaryRole(role)
@@ -61,6 +65,12 @@ export default function SecretaryAppointmentsPage() {
     [bookings, now],
   )
   const visibleBookings = showArchived ? archivedBookings : activeBookings
+  const pageSize = 6
+  const pageCount = Math.ceil(visibleBookings.length / pageSize)
+  const pageBookings = visibleBookings.slice((page - 1) * pageSize, page * pageSize)
+
+  useEffect(() => { setPage(1) }, [showArchived])
+  useEffect(() => { if (pageCount && page > pageCount) setPage(pageCount) }, [page, pageCount])
 
   const counts = useMemo(
     () =>
@@ -97,8 +107,8 @@ export default function SecretaryAppointmentsPage() {
 
   if (!isLoaded || (user && canApproveAppointments && loading)) {
     return (
-      <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 text-slate-600 shadow-sm">
-        <DatabaseLoading label="Loading appointments from the database…" className="py-0" />
+      <div className="min-h-full px-4 py-8">
+        <AppointmentsLoading />
       </div>
     )
   }
@@ -124,11 +134,12 @@ export default function SecretaryAppointmentsPage() {
 
   return (
     <div className="min-h-full">
-      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <main className="appointments-page appointments-staff-page mx-auto my-5 flex max-w-6xl flex-col gap-6 px-4 py-6 sm:my-8 sm:gap-8 sm:px-7 sm:py-8">
+      <div className="appointments-page-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold text-slate-900">
-            {showArchived ? 'Archived Appointments' : 'Appointment Approvals'}
+          <p className="appointments-eyebrow">YOUR CLINIC</p>
+          <h1 className="mt-2 text-3xl font-semibold text-slate-900 sm:text-4xl">
+            {showArchived ? 'Archived Appointments' : 'Appointments'}
           </h1>
           <p className="mt-2 text-slate-600">
             {showArchived
@@ -137,39 +148,19 @@ export default function SecretaryAppointmentsPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => setShowArchived((current) => !current)}
-            className="inline-flex rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            {showArchived ? 'Active Appointments' : 'Archives'}
-          </button>
           <Link
             to="/reservation"
-            className="inline-flex rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+            className="appointments-new-button inline-flex rounded-full px-5 py-3 text-sm font-semibold text-white transition"
           >
-            Add Appointment
+            + New Appointment
           </Link>
         </div>
       </div>
 
-      {!showArchived && (
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-700">
-          <p className="text-sm font-medium">Pending</p>
-          <p className="mt-1 text-2xl font-semibold">{counts.pending}</p>
-        </div>
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-700">
-          <p className="text-sm font-medium">Approved</p>
-          <p className="mt-1 text-2xl font-semibold">{counts.approved}</p>
-        </div>
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">
-          <p className="text-sm font-medium">Declined</p>
-          <p className="mt-1 text-2xl font-semibold">{counts.declined}</p>
-        </div>
-      </div>
-      )}
+      <AppointmentsTabs showArchived={showArchived} onChange={setShowArchived} />
 
+      <div className="appointments-staff-content">
+      <div className="appointments-staff-list">
       {visibleBookings.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <h2 className="text-xl font-semibold text-slate-900">
@@ -183,7 +174,7 @@ export default function SecretaryAppointmentsPage() {
         </div>
       ) : showArchived ? (
         <div className="space-y-3">
-          {visibleBookings.map((booking) => {
+          {pageBookings.map((booking) => {
             const status = getBookingStatus(booking)
 
             return (
@@ -194,7 +185,7 @@ export default function SecretaryAppointmentsPage() {
                       <h2 className="text-lg font-semibold text-slate-900">{booking.name}</h2>
                       <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getStatusClasses(status)}`}>{getStatusLabel(status)}</span>
                     </div>
-                    <p className="mt-1 text-sm text-slate-500">{booking.date}{booking.time && ` · ${booking.time}`}</p>
+                    <p className="mt-1 text-sm text-slate-500">{booking.date}{booking.time && ` Ã‚Â· ${booking.time}`}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-600">
                       <span>{serviceLabel(booking, servicesById)}</span>
                       {dentistsById[booking.dentistId || booking.dentist_id] && <span>{dentistLabel(booking, dentistsById)}</span>}
@@ -212,39 +203,46 @@ export default function SecretaryAppointmentsPage() {
       ) : (
         <>
         <div className="space-y-4">
-          {visibleBookings.map((booking) => {
+          {pageBookings.map((booking) => {
             const status = getBookingStatus(booking)
             const profile = findProfileForBooking(profiles, booking)
 
             return (
-              <article key={booking.id} className="appointment-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-semibold text-slate-900">{booking.name}</h2>
-                      <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${getStatusClasses(status)}`}>
-                        {getStatusLabel(status)}
-                      </span>
+              <article key={booking.id} className="appointment-card staff-appointment-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="staff-appointment-top">
+                  <div className="staff-appointment-person">
+                    <span className="staff-appointment-avatar" aria-hidden="true">{getInitials(booking.name)}</span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-semibold text-slate-900">{booking.name}</h2>
+                        <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${getStatusClasses(status)}`}>
+                          {getStatusLabel(status)}
+                        </span>
+                      </div>
+                      <span className="staff-appointment-service">{serviceLabel(booking, servicesById)}</span>
                     </div>
-                    <div className="mt-3 grid gap-x-8 gap-y-1 text-sm text-slate-600 sm:grid-cols-2">
-                      <p><span className="font-medium text-slate-700">Date:</span> {booking.date}</p>
-                      <p><span className="font-medium text-slate-700">Time:</span> {booking.time}</p>
-                      <p><span className="font-medium text-slate-700">Duration:</span> {booking.duration} minutes</p>
-                      <p><span className="font-medium text-slate-700">Emergency:</span> {booking.emergencyLevel}</p>
-                      <p><span className="font-medium text-slate-700">Service:</span> {serviceLabel(booking, servicesById)}</p>
-                      <p><span className="font-medium text-slate-700">Dentist:</span> {dentistLabel(booking, dentistsById)}</p>
-                      <p><span className="font-medium text-slate-700">Price:</span> {priceLabel(booking, servicesById)}</p>
-                      <p><span className="font-medium text-slate-700">Date of Birth:</span> {booking.dateOfBirth}</p>
-                      {booking.guardianContact && (
-                        <p><span className="font-medium text-slate-700">Guardian:</span> {booking.guardianContact}</p>
-                      )}
-                    </div>
-                    <p className="mt-3 text-sm text-slate-600">
-                      <span className="font-medium text-slate-700">Issue:</span> {booking.medicalIssue}
-                    </p>
                   </div>
+                  <div className={`staff-status-box is-${status}`}>
+                    <span>{status === 'approved' ? <BadgeCheck size={18}/> : status === 'declined' ? <XCircle size={18}/> : <Clock3 size={18}/>}</span>
+                    <div><p>{status === 'approved' ? 'Appointment approved' : status === 'declined' ? 'Request declined' : 'Needs your review'}</p><strong>{booking.date}{booking.time ? ` · ${booking.time}` : ''}</strong></div>
+                  </div>
+                </div>
 
-                  <div className="flex min-w-56 flex-wrap gap-2 lg:justify-end">
+                <div className="staff-appointment-facts">
+                  <div><span><CalendarDays size={18}/></span><p>Date<strong>{booking.date || 'Not set'}</strong></p></div>
+                  <div><span><Clock3 size={18}/></span><p>Time & duration<strong>{booking.time || 'Not set'}{booking.duration ? ` · ${booking.duration} min` : ''}</strong></p></div>
+                  <div><span><ClipboardList size={18}/></span><p>Dentist<strong>{dentistLabel(booking, dentistsById)}</strong></p></div>
+                  <div><span><UserRound size={18}/></span><p>Price<strong>{priceLabel(booking, servicesById)}</strong></p></div>
+                </div>
+
+                <div className="staff-appointment-extra">
+                  <div className="staff-appointment-notes">
+                    {booking.medicalIssue && <p><b>Reason for visit</b>{booking.medicalIssue}</p>}
+                    <p><b>Emergency level</b>{booking.emergencyLevel || 'Not specified'}</p>
+                    {booking.dateOfBirth && <p><b>Date of birth</b>{booking.dateOfBirth}</p>}
+                    {booking.guardianContact && <p><b>Guardian</b>{booking.guardianContact}</p>}
+                  </div>
+                  <div className="staff-appointment-actions">
                     <PaymentManager appointment={booking} onBillingChange={(id, billing) => setBookings((items) => items.map((entry) => entry.id === id ? { ...entry, billing } : entry))} />
                     {profile && (
                       <Link
@@ -281,7 +279,16 @@ export default function SecretaryAppointmentsPage() {
         </div>
         </>
       )}
-    </div>
+      <PaginationControls page={page} pageCount={pageCount} total={visibleBookings.length} pageSize={pageSize} onPageChange={setPage} />
+      </div>
+      {!showArchived && <aside className="appointment-status-rail" aria-label="Appointment status totals">
+        <p className="appointment-status-rail-title">Overview</p>
+        <div><span>Pending</span><strong>{counts.pending}</strong></div>
+        <div><span>Approved</span><strong>{counts.approved}</strong></div>
+        <div><span>Declined</span><strong>{counts.declined}</strong></div>
+      </aside>}
+      </div>
+      </main>
   </div>
 )
 }
@@ -298,4 +305,8 @@ function priceLabel(booking, servicesById) {
   if (booking.billing?.chargedCents != null) return money(booking.billing.chargedCents)
   const price = booking.servicePrice ?? servicesById[booking.serviceId || booking.service_id]?.price
   return price != null && price !== '' && Number.isFinite(Number(price)) ? Number(price) === 0 ? 'Free' : `$${Number(price).toFixed(2)}` : 'Price unavailable'
+}
+
+function getInitials(name = '') {
+  return String(name).trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'P'
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { ArrowRight, CalendarDays, CirclePlay, Cross, Heart, MessageCircle, ShieldCheck, Sparkles, UsersRound } from 'lucide-react'
 import heroTooth from '../assets/hero-tooth.png'
@@ -33,10 +33,18 @@ SectionEyebrow.propTypes = { children: PropTypes.node.isRequired }
 
 export default function HomePage() {
   const [isDarkTheme, setIsDarkTheme] = useState(() => document.documentElement.dataset.theme === 'dark')
+  const [activeService, setActiveService] = useState(0)
+  const activeServiceRef = useRef(0)
+  activeServiceRef.current = activeService
   useEffect(() => {
     const observer = new MutationObserver(() => setIsDarkTheme(document.documentElement.dataset.theme === 'dark'))
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    const timer = window.setInterval(() => setActiveService(index => (index + 1) % services.length), 2000)
+    return () => window.clearInterval(timer)
   }, [])
   return (
     <div className="home-page"><div className="home-wrap">
@@ -47,7 +55,7 @@ export default function HomePage() {
       </section>
       <section className="stats-panel" aria-label="Clinic statistics">{stats.map(({ value, label, icon: Icon }) => <div className="stat-card" key={label}><span className="stat-icon"><Icon size={25} /></span><div><strong>{value}</strong><p>{label}</p></div></div>)}</section>
       <div className="home-middle-grid"><section className="about-card" id="about-clinic" aria-labelledby="about-title"><div className="about-copy"><SectionEyebrow>About our clinic</SectionEyebrow><h2 id="about-title">Thoughtful dentistry<br />with a human touch.</h2><p>We combine modern techniques with genuinely compassionate care. Our experienced team takes time to listen, explain, and create a treatment plan that fits your needs — because great dental care is about people, not just procedures.</p><Button href="/reservation">Learn more <ArrowRight size={16} /></Button></div><div className="clinic-photo"><img src={clinicVisit} alt="Dentist providing a gentle examination to a smiling patient" /><span>“A more comfortable dental experience”</span></div></section><section className="why-card" aria-labelledby="why-title"><SectionEyebrow>Why patients choose us</SectionEyebrow><h2 id="why-title">More than a clinic — a better dental experience.</h2><div className="features">{features.map(({ title, copy, icon: Icon }) => <div className="feature" key={title}><span><Icon size={22} /></span><div><h3>{title}</h3><p>{copy}</p></div></div>)}</div></section></div>
-      <section className="services-section" aria-labelledby="services-title"><div className="services-heading"><SectionEyebrow>Our services</SectionEyebrow><h2 id="services-title">Complete care for<br />a healthier, brighter smile.</h2></div><div className="services-list">{services.map(({ title, copy, icon: Icon }) => <article className="service-card" key={title}><span><Icon size={24} /></span><h3>{title}</h3><p>{copy}</p></article>)}</div><a className="view-services" href="/services">View all services <ArrowRight size={15} /></a></section>
+      <section className="services-section" aria-labelledby="services-title"><div className="services-heading"><SectionEyebrow>Our services</SectionEyebrow><h2 id="services-title">Complete care for<br />a healthier, brighter smile.</h2></div><div className="services-list" data-active={activeService}>{services.map(({ title, copy, icon: Icon }, index) => <article className={`service-card ${index === activeService ? 'is-current' : ''}`} key={title}><span><Icon size={24} /></span><h3>{title}</h3><p>{copy}</p></article>)}</div><div className="home-services-controls" aria-label="Service carousel controls"><button type="button" aria-label="Previous service" onClick={() => setActiveService(index => (index - 1 + services.length) % services.length)}><ArrowRight size={17} /></button><p aria-live="polite"><strong>{activeService + 1}</strong> / {services.length}</p><button type="button" aria-label="Next service" onClick={() => setActiveService(index => (index + 1) % services.length)}><ArrowRight size={17} /></button></div><a className="view-services" href="/services">View all services <ArrowRight size={15} /></a></section>
     </div></div>
   )
 }

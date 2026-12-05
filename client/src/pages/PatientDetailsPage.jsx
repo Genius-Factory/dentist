@@ -472,7 +472,7 @@ export default function PatientDetailsPage({ forceCreate = false }) {
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
             <h2 className="flex items-center gap-3 text-xl font-semibold text-slate-950"><Calendar className="text-blue-600" /> Upcoming Appointment</h2>
-            <Link to="/booked" className="text-sm font-semibold text-blue-600 transition hover:text-blue-700">View Calendar</Link>
+            <Link to="/appointments" className="text-sm font-semibold text-blue-600 transition hover:text-blue-700">View Calendar</Link>
           </div>
           {upcomingAppointment ? (
             <div className="rounded-2xl border border-slate-200 p-5">
@@ -492,7 +492,7 @@ export default function PatientDetailsPage({ forceCreate = false }) {
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-2 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-950"><ClipboardList size={18} /> Archives</h2>
-            <Link to="/booked" className="text-sm font-semibold text-blue-600 transition hover:text-blue-700">View Appointments</Link>
+            <Link to="/appointments" className="text-sm font-semibold text-blue-600 transition hover:text-blue-700">View Appointments</Link>
           </div>
           <div className="divide-y divide-slate-100 sm:hidden">
             {visibleArchivedBookings.map((booking) => (
