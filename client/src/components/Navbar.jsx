@@ -68,12 +68,12 @@ export default function Navbar() {
           <span className={labelClass}>Admin Dashboard</span>
         </Link>}
         <Link
-          to="/booked"
+          to="/appointments"
           onClick={() => setMobileOpen(false)}
-          className={`sidebar-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${active('/booked')}`}
+          className={`sidebar-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${active('/appointments')}`}
         >
           <CalendarCheck size={18} className="shrink-0" />
-          <span className={labelClass}>Booked</span>
+          <span className={labelClass}>Appointments</span>
         </Link>
         <Link
           to={isAdmin || isSecretary ? '/patients' : '/my-profile'}

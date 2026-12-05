@@ -1,9 +1,9 @@
 const { directory } = require('../lib/dentistDirectory');
 const express = require('express');
-const router = express.Router();
-const db = require('../db');
 const { billingColumns, billingJoins } = require('../lib/appointmentBilling');
-const { authenticate, requireRole, syncUser } = require('../middleware/auth');
+
+function createRecordsRouter(db, { authenticate, requireRole, syncUser }) {
+const router = express.Router();
 
 const profileColumns = ['firstName', 'lastName', 'dateOfBirth', 'gender', 'phone', 'email', 'address', 'profilePicture', 'profilePictureType', 'guardianName', 'guardianRelationship', 'guardianPhone', 'emergencyContactName', 'emergencyContactRelationship', 'emergencyContactPhone', 'allergies', 'notes', 'preferredContactMethod', 'communicationPreference', 'language'];
 const profileDbColumns = ['first_name', 'last_name', 'date_of_birth', 'gender', 'phone', 'email', 'address', 'profile_picture', 'profile_picture_type', 'guardian_name', 'guardian_relationship', 'guardian_phone', 'emergency_contact_name', 'emergency_contact_relationship', 'emergency_contact_phone', 'allergies', 'notes', 'preferred_contact_method', 'communication_preference', 'language'];
@@ -41,7 +41,13 @@ const camelProfile = (row) => ({
 });
 const camelAppointment = (row) => ({ ...row, userId: row.user_id, profileId: row.profile_id, serviceId: row.service_id, serviceName: row.service_name_snapshot || row.service_name || '', servicePrice: row.service_price_snapshot, dentistName: row.dentist_name_snapshot || '', dentistId: row.dentist_id ?? row.doctor_id, dateOfBirth: dateOnly(row.date_of_birth), guardianContact: row.guardian_contact, medicalIssue: row.medical_issue, emergencyLevel: row.emergency_level, date: dateOnly(row.appointment_date), time: String(row.appointment_time).slice(0, 5), requestedByRole: row.requested_by_role, editableUntil: row.editable_until, approvedAt: row.approved_at, approvedBy: row.approved_by, declinedAt: row.declined_at, declinedBy: row.declined_by, createdAt: row.created_at, updatedAt: row.updated_at });
 const canManageAll = (req) => ['superadmin', 'admin', 'secretary'].includes(req.userRole);
-const ownOrStaff = (req, userId) => canManageAll(req) || userId === req.auth.userId;
+const ownOrStaff = (req, userId) => canManageAll(req) || Boolean(userId && userId === req.auth.userId);
+// A linked patient's account owns the record, even when staff made the booking.
+// Only legacy appointments without a profile fall back to the booking account.
+const appointmentOwner = `CASE WHEN a.profile_id IS NULL THEN a.user_id ELSE pp.user_id END`;
+const appointmentWithOwner = `SELECT a.*, ${appointmentOwner} AS owner_user_id
+  FROM appointments a LEFT JOIN patient_profiles pp ON pp.id = a.profile_id`;
+const appointmentResponse = (row) => ({ ...camelAppointment(row), userId: row.owner_user_id });
 const allowedProfilePictureTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const maxProfilePictureBytes = 2 * 1024 * 1024;
 const profilePictureBody = express.raw({
@@ -130,12 +136,13 @@ function appointmentError(status, message) {
 }
 
 async function requireUsableProfile(req, profileId) {
-  if (!profileId) return;
+  if (!profileId) return req.auth.userId;
   const profile = await db.query('SELECT user_id FROM patient_profiles WHERE id = $1', [profileId]);
   if (!profile.rowCount) throw appointmentError(404, 'Profile not found');
   if (!ownOrStaff(req, profile.rows[0].user_id)) {
     throw appointmentError(403, 'You cannot use another patient\'s profile');
   }
+  return profile.rows[0].user_id;
 }
 
 async function requireBookableService(serviceId, dentistId) {
@@ -319,46 +326,47 @@ router.put('/profiles/:id', async (req, res) => {
   res.json(camelProfile(result.rows[0]));
 });
 router.get('/appointments', async (req, res) => {
-  const select = `SELECT a.*, s.name AS service_name${canManageAll(req) ? `, ${billingColumns}` : ''}
-    FROM appointments a LEFT JOIN services s ON s.id = a.service_id ${canManageAll(req) ? billingJoins : ''}`;
-  const result = await db.query(canManageAll(req) ? `${select} ORDER BY a.appointment_date, a.appointment_time` : `${select} WHERE a.user_id = $1 ORDER BY a.appointment_date, a.appointment_time`, canManageAll(req) ? [] : [req.auth.userId]);
-  res.json(result.rows.map(camelAppointment));
+  const select = `SELECT a.*, ${appointmentOwner} AS owner_user_id, s.name AS service_name${canManageAll(req) ? `, ${billingColumns}` : ''}
+    FROM appointments a LEFT JOIN patient_profiles pp ON pp.id = a.profile_id LEFT JOIN services s ON s.id = a.service_id ${canManageAll(req) ? billingJoins : ''}`;
+  const result = await db.query(canManageAll(req) ? `${select} ORDER BY a.appointment_date, a.appointment_time` : `${select} WHERE ${appointmentOwner} = $1 ORDER BY a.appointment_date, a.appointment_time`, canManageAll(req) ? [] : [req.auth.userId]);
+  res.json(result.rows.map(appointmentResponse));
 });
 router.post('/appointments', async (req, res) => {
   const id = req.body.id;
   if (!id) return res.status(400).json({ error: 'Appointment ID is required' });
   validateFutureAppointment(req.body.date, req.body.time);
-  await requireUsableProfile(req, req.body.profileId);
+  const ownerId = await requireUsableProfile(req, req.body.profileId);
   const provider = await requireBookableService(req.body.serviceId, req.body.dentistId);
   req.body.duration = Number(provider.duration);
   await ensureAppointmentAvailable({ ...req.body });
   const values = appointmentValues(req.body, null, req);
   values[appointmentColumns.indexOf('dentistId')] = provider.user_id;
-  const result = await db.query(`INSERT INTO appointments (id, user_id, doctor_id, ${appointmentDbColumns.join(', ')}) VALUES ($1, $2, $3, ${appointmentColumns.map((_, i) => `$${i + 4}`).join(', ')}) RETURNING *`, [id, req.auth.userId, provider.doctor_id, ...values]);
+  const result = await db.query(`INSERT INTO appointments (id, user_id, doctor_id, ${appointmentDbColumns.join(', ')}) VALUES ($1, $2, $3, ${appointmentColumns.map((_, i) => `$${i + 4}`).join(', ')}) RETURNING *`, [id, ownerId, provider.doctor_id, ...values]);
   res.status(201).json(camelAppointment(result.rows[0]));
 });
 router.put('/appointments/:id', async (req, res) => {
-  const existing = await db.query('SELECT * FROM appointments WHERE id = $1', [req.params.id]);
+  const existing = await db.query(`${appointmentWithOwner} WHERE a.id = $1`, [req.params.id]);
   if (!existing.rowCount) return res.status(404).json({ error: 'Appointment not found' });
-  if (!ownOrStaff(req, existing.rows[0].user_id)) return res.status(403).json({ error: 'Insufficient permissions' });
+  if (!ownOrStaff(req, existing.rows[0].owner_user_id)) return res.status(403).json({ error: 'Insufficient permissions' });
   if (appointmentLocked(existing.rows[0])) return res.status(403).json({ error: 'Approved or expired appointments cannot be edited' });
   const date = req.body.date ?? dateOnly(existing.rows[0].appointment_date);
   const time = req.body.time ?? String(existing.rows[0].appointment_time).slice(0, 5);
   validateFutureAppointment(date, time);
-  await requireUsableProfile(req, req.body.profileId ?? existing.rows[0].profile_id);
+  const profileId = req.body.profileId ?? existing.rows[0].profile_id;
+  const ownerId = profileId ? await requireUsableProfile(req, profileId) : existing.rows[0].owner_user_id;
   const provider = await requireBookableService(req.body.serviceId ?? existing.rows[0].service_id, req.body.dentistId ?? existing.rows[0].dentist_id ?? existing.rows[0].doctor_id);
   req.body.duration = Number(provider.duration);
   await ensureAppointmentAvailable({ date, time, duration: req.body.duration, dentistId: req.body.dentistId ?? existing.rows[0].dentist_id ?? existing.rows[0].doctor_id, excludeId: existing.rows[0].id });
   const values = appointmentValues(req.body, existing.rows[0], req);
   values[appointmentColumns.indexOf('dentistId')] = provider.user_id;
   const assignments = appointmentDbColumns.map((column, i) => `${column} = $${i + 1}`).join(', ');
-  const result = await db.query(`UPDATE appointments SET ${assignments}, doctor_id = $${values.length + 1}, updated_at = NOW() WHERE id = $${values.length + 2} RETURNING *`, [...values, provider.doctor_id, req.params.id]);
-  res.json(camelAppointment(result.rows[0]));
+  const result = await db.query(`UPDATE appointments SET ${assignments}, doctor_id = $${values.length + 1}, user_id = $${values.length + 2}, updated_at = NOW() WHERE id = $${values.length + 3} RETURNING *`, [...values, provider.doctor_id, ownerId, req.params.id]);
+  res.json(appointmentResponse({ ...result.rows[0], owner_user_id: ownerId }));
 });
 router.delete('/appointments/:id', async (req, res) => {
-  const existing = await db.query('SELECT * FROM appointments WHERE id = $1', [req.params.id]);
+  const existing = await db.query(`${appointmentWithOwner} WHERE a.id = $1`, [req.params.id]);
   if (!existing.rowCount) return res.status(404).json({ error: 'Appointment not found' });
-  if (!ownOrStaff(req, existing.rows[0].user_id)) return res.status(403).json({ error: 'Insufficient permissions' });
+  if (!ownOrStaff(req, existing.rows[0].owner_user_id)) return res.status(403).json({ error: 'Insufficient permissions' });
   const billing = await db.query('SELECT appointment_id FROM appointment_charges WHERE appointment_id=$1', [req.params.id]);
   if (billing.rowCount) return res.status(409).json({ error: 'Appointments with billing history cannot be deleted' });
   if (appointmentLocked(existing.rows[0])) return res.status(403).json({ error: 'Approved or expired appointments cannot be deleted' });
@@ -395,4 +403,8 @@ router.get('/admin/database', requireRole('admin', 'superadmin'), async (req, re
   res.json({ tables: names, table, records: result.rows.slice(0, 50), page, hasMore: result.rows.length > 50 });
 });
 
-module.exports = router;
+return router;
+}
+
+module.exports = createRecordsRouter(require('../db'), require('../middleware/auth'));
+module.exports.createRecordsRouter = createRecordsRouter;

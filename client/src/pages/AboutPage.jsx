@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import TeamCarousel from '../components/TeamCarousel'
 import PropTypes from 'prop-types'
 import {
-  ArrowRight, CalendarDays, Check, CirclePlay, HeartHandshake, ShieldCheck,
+  ArrowRight, CalendarDays, Check, CirclePlay, HeartHandshake, LoaderCircle, ShieldCheck,
   Sparkles, Star, Stethoscope, UsersRound, BadgeCheck,
 } from 'lucide-react'
 import clinicVisit from '../assets/clinic-visit.png'
@@ -90,7 +90,7 @@ export default function AboutPage() {
       </section>
 
       <section className="team-reasons" id="team">
-        <article className="team-panel"><div className="team-intro"><Eyebrow>Meet our team</Eyebrow><h2>Expert care from people who care.</h2><p>Meet the dentists providing our services and find the care that fits your needs.</p><Link to="/services" className="about-text-link">Explore our services <ArrowRight size={15} /></Link></div><div className="team-roster">{loading ? <p role="status">Loading our team?</p> : error ? <p role="alert">{error}</p> : doctors.length ? <TeamCarousel doctors={doctors} /> : <p>No dentists are available for booking right now.</p>}</div></article>
+        <article className="team-panel"><div className="team-intro"><Eyebrow>Meet our team</Eyebrow><h2>Expert care from people who care.</h2><p>Meet the dentists providing our services and find the care that fits your needs.</p><Link to="/services" className="about-text-link">Explore our services <ArrowRight size={15} /></Link></div><div className="team-roster">{loading ? <div className="team-loading" role="status" aria-label="Loading our team"><div className="team-loading-heading"><LoaderCircle size={18} /><span>Finding your care team…</span></div><div className="team-loading-cards" aria-hidden="true">{[0, 1].map(index => <div className="team-loading-card" key={index}><div className="team-loading-photo" /><div className="team-loading-lines"><i /><i /><i /></div></div>)}</div></div> : error ? <p role="alert">{error}</p> : doctors.length ? <TeamCarousel doctors={doctors} /> : <p>No dentists are available for booking right now.</p>}</div></article>
         <article className="reasons-panel"><Eyebrow>Why choose us</Eyebrow><h2>More than a clinic — a better experience.</h2><p>From the first booking to continued care, our focus stays on making oral health feel more manageable.</p><ul>{reasons.map((reason) => <li key={reason}><Check size={16} />{reason}</li>)}</ul><Link to="/reservation" className="about-text-link">Start with an appointment <ArrowRight size={15} /></Link></article>
       </section>
 

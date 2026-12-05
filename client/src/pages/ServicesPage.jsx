@@ -1,11 +1,12 @@
-import DentistProfile from '../components/DentistProfile'
 import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, BadgeCheck, CalendarDays, Check, ChevronRight, ClipboardCheck,
-  HeartHandshake, LoaderCircle, ShieldCheck, SmilePlus, Sparkles, Stethoscope, Syringe, X,
+  ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Check, ChevronRight, ClipboardCheck,
+  ExternalLink, HeartHandshake, LoaderCircle, ShieldCheck, SmilePlus, Sparkles, Stethoscope, Syringe, X,
 } from 'lucide-react'
 import ServiceCarousel from '../components/ServiceCarousel'
+import DentistAvatar from '../components/DentistAvatar'
 import serviceHero from '../assets/services/dental-services-hero.png'
 import clinicVisit from '../assets/clinic-visit.png'
 import { getPublicServices } from '../lib/recordsApi'
@@ -38,6 +39,41 @@ const highlights = [
   { title: 'Experienced team', copy: 'Knowledgeable people who listen.', icon: HeartHandshake },
   { title: 'Personalized plans', copy: 'Care shaped around your priorities.', icon: ClipboardCheck },
 ]
+
+function ServiceDentistsCarousel({ doctors }) {
+  const [active, setActive] = useState(0)
+  const pageSize = 3
+  const pages = Array.from({ length: Math.ceil(doctors.length / pageSize) }, (_, index) => doctors.slice(index * pageSize, (index + 1) * pageSize))
+  useEffect(() => {
+    if (pages.length < 2) return undefined
+    const timer = window.setInterval(() => setActive(index => (index + 1) % pages.length), 2000)
+    return () => window.clearInterval(timer)
+  }, [pages.length])
+  if (!doctors.length) return null
+  const move = delta => setActive(index => (index + delta + pages.length) % pages.length)
+
+  return <section className="service-dentists-carousel" aria-label="Dentists for this service" aria-roledescription="carousel">
+    <div className="service-dentist-viewport"><div className="service-dentist-track" style={{ transform: `translateX(-${active * 100}%)` }}>
+      {pages.map((page, pageIndex) => <div className="service-dentist-page" key={pageIndex}>
+        {page.map(doctor => <article className="service-dentist-card" key={doctor.id}>
+          <DentistAvatar src={doctor.profileImageUrl} name={doctor.name} className="service-dentist-avatar" />
+          <h3 title={doctor.name}>{doctor.name}</h3>
+          <Link to={`/doctors/${encodeURIComponent(doctor.doctorId || doctor.id)}`} className="service-dentist-profile">View profile <ExternalLink size={12}/></Link>
+        </article>)}
+      </div>)}
+    </div></div>
+    {pages.length > 1 && <div className="service-dentist-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous doctors"><ArrowLeft size={16}/></button><p aria-live="polite"><strong>{active + 1}</strong> / {pages.length}</p><button type="button" onClick={() => move(1)} aria-label="Next doctors"><ArrowRight size={16}/></button></div>}
+  </section>
+}
+
+ServiceDentistsCarousel.propTypes = {
+  doctors: PropTypes.arrayOf(PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    doctorId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    name: PropTypes.string.isRequired,
+    profileImageUrl: PropTypes.string,
+  })).isRequired,
+}
 
 export default function ServicesPage() {
   const [selectedCategory, setSelectedCategory] = useState('All Services')
@@ -107,7 +143,7 @@ export default function ServicesPage() {
       {selectedService && <div className="service-modal-backdrop" role="presentation" onMouseDown={() => setSelectedService(null)}><section className="service-modal" role="dialog" aria-modal="true" aria-labelledby="service-modal-title" onMouseDown={(event) => event.stopPropagation()}>
         <button type="button" className="service-modal-close" onClick={() => setSelectedService(null)} aria-label="Close service details"><X size={20} /></button>
         <img src={selectedService.image} alt={selectedService.imageAlt} />
-        <div className="service-modal-copy"><p className="section-label">{selectedService.category}</p><h2 id="service-modal-title">{selectedService.title}</h2><p>{selectedService.details}</p>{selectedService.dentists?.map(doctor => <section key={doctor.id}><h3>{doctor.name}</h3><DentistProfile doctor={doctor} /></section>)}<div><span><Check size={17} /> {selectedService.duration}</span><strong>Starting from ${selectedService.price}</strong></div><Link to={`/reservation?serviceId=${encodeURIComponent(selectedService.id)}`} onClick={() => setSelectedService(null)}>Book this service <ChevronRight size={17} /></Link></div>
+        <div className="service-modal-copy"><p className="section-label">{selectedService.category}</p><h2 id="service-modal-title">{selectedService.title}</h2><p>{selectedService.details}</p><ServiceDentistsCarousel key={selectedService.id} doctors={selectedService.dentists || []} /><div><span><Check size={17} /> {selectedService.duration}</span><strong>Starting from ${selectedService.price}</strong></div><Link to={`/reservation?serviceId=${encodeURIComponent(selectedService.id)}`} onClick={() => setSelectedService(null)}>Book this service <ChevronRight size={17} /></Link></div>
       </section></div>}
     </div>
   )

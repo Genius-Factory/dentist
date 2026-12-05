@@ -51,14 +51,15 @@ export default function App() {
             <Route path="/sign-in" element={<SignInPage />} />
             <Route path="/sign-up" element={<SignUpPage />} />
             <Route path="/reservation" element={<ReservationPage />} />
-            <Route path="/booked" element={<BookedPage />} />
+            <Route path="/appointments" element={<BookedPage />} />
+            <Route path="/booked" element={<Navigate to="/appointments" replace />} />
             <Route path="/my-profile" element={<PatientDetailsPage />} />
             <Route path="/patients" element={<PatientsPage />} />
             <Route path="/patients/create" element={<PatientDetailsPage forceCreate />} />
             <Route path="/patients/:profileId" element={<PatientDetailsPage />} />
             <Route path="/doctors" element={<DoctorsPage />} />
             <Route path="/doctors/:doctorId" element={<DoctorsPage />} />
-            <Route path="/secretary/appointments" element={<Navigate to="/booked" replace />} />
+            <Route path="/secretary/appointments" element={<Navigate to="/appointments" replace />} />
             <Route path="/users" element={<UserRecordsPage />} />
             <Route path="/db" element={<DatabasePage />} />
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />

@@ -26,22 +26,24 @@ function TeamCard({ doctor }) {
 export default function TeamCarousel({ doctors }) {
   const track = useRef(null)
   const [active, setActive] = useState(0)
+  const [itemsPerView, setItemsPerView] = useState(() => window.innerWidth <= 700 ? 1 : window.innerWidth <= 1000 ? 2 : 3)
   const activeIndex = useRef(0)
   activeIndex.current = active
   const moveTo = index => {
     const element = track.current
-    const slide = element?.children[index]
+    const normalized = ((index % doctors.length) + doctors.length) % doctors.length
+    const slide = element?.children[normalized]
     if (!slide) return
-    setActive(index)
-    element.scrollTo({ left: slide.offsetLeft - (element.clientWidth - slide.offsetWidth) / 2, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    setActive(normalized)
+    const first = element.children[normalized]
+    element.scrollTo({ left: first.offsetLeft, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
   const syncActive = () => {
     const element = track.current
-    const center = element.scrollLeft + element.clientWidth / 2
     let closest = 0
     let distance = Infinity
     Array.from(element.children).forEach((slide, index) => {
-      const next = Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - center)
+      const next = Math.abs(slide.offsetLeft - element.scrollLeft)
       if (next < distance) { distance = next; closest = index }
     })
     setActive(closest)
@@ -50,20 +52,32 @@ export default function TeamCarousel({ doctors }) {
     const element = track.current
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
       const slide = element.children[activeIndex.current]
-      if (slide) element.scrollLeft = slide.offsetLeft - (element.clientWidth - slide.offsetWidth) / 2
+      if (slide) element.scrollLeft = slide.offsetLeft
     }) : null
     observer?.observe(element)
     return () => observer?.disconnect()
+  }, [itemsPerView])
+
+  useEffect(() => {
+    const updateItemsPerView = () => setItemsPerView(window.innerWidth <= 700 ? 1 : window.innerWidth <= 1000 ? 2 : 3)
+    window.addEventListener('resize', updateItemsPerView)
+    return () => window.removeEventListener('resize', updateItemsPerView)
   }, [])
+
+  useEffect(() => {
+    if (doctors.length < 2) return undefined
+    const timer = window.setInterval(() => moveTo((activeIndex.current + 1) % doctors.length), 2000)
+    return () => window.clearInterval(timer)
+  }, [doctors.length])
 
   return <section className="team-carousel" aria-label="Our dentists" aria-roledescription="carousel">
     <div className="team-carousel-track" ref={track} onScroll={syncActive}>
       {doctors.map((doctor, index) => <div key={doctor.id} className={`team-slide ${index === active ? 'is-current' : ''}`} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${doctors.length}`}><TeamCard doctor={doctor}/></div>)}
     </div>
     <div className="team-carousel-controls">
-      <button type="button" aria-label="Previous dentist" disabled={active === 0} onClick={() => moveTo(active - 1)}><ArrowLeft size={18}/></button>
+      <button type="button" aria-label="Previous dentist" onClick={() => moveTo((active - 1 + doctors.length) % doctors.length)}><ArrowLeft size={18}/></button>
       <p aria-live="polite" aria-atomic="true"><strong>{active + 1}</strong> / {doctors.length}</p>
-      <button type="button" aria-label="Next dentist" disabled={active === doctors.length - 1} onClick={() => moveTo(active + 1)}><ArrowRight size={18}/></button>
+      <button type="button" aria-label="Next dentist" onClick={() => moveTo((active + 1) % doctors.length)}><ArrowRight size={18}/></button>
     </div>
     {doctors.length > 1 && <p className="team-carousel-hint">Swipe or use the arrows to meet our team</p>}
   </section>

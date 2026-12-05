@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import PropTypes from 'prop-types'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth, useUser } from '@clerk/clerk-react'
+import { CalendarDays, Clock3, ClipboardList, Pencil, Trash2, UserRound } from 'lucide-react'
 import {
   getBookingStatus,
   getStatusClasses,
@@ -10,8 +12,11 @@ import {
   isSecretaryRole,
 } from '../lib/bookings'
 import { deleteAppointment, getAppointments, getServices } from '../lib/recordsApi'
-import DatabaseLoading from '../components/DatabaseLoading'
+import AppointmentsLoading from '../components/AppointmentsLoading'
+import AppointmentsTabs from '../components/AppointmentsTabs'
+import PaginationControls from '../components/PaginationControls'
 import SecretaryAppointmentsPage from './SecretaryAppointmentsPage'
+import { formatAppointmentDate, formatAppointmentTime } from '../lib/appointmentDateTime'
 
 function formatCountdown(editableUntil) {
   const remaining = new Date(editableUntil).getTime() - Date.now()
@@ -34,7 +39,7 @@ export default function BookedPage() {
     return <SecretaryAppointmentsPage />
   }
 
-  return <ClientBookedPage />
+  return <ClientBookedPage key={`${user?.id}:${user?.publicMetadata?.role}`} />
 }
 
 function ClientBookedPage() {
@@ -46,7 +51,9 @@ function ClientBookedPage() {
   const [dentistsById, setDentistsById] = useState({})
   const [now, setNow] = useState(Date.now())
   const [showArchived, setShowArchived] = useState(false)
+  const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
+  const pageSize = 6
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -55,9 +62,12 @@ function ClientBookedPage() {
 
   useEffect(() => {
     if (!isLoaded || !user) return
+    let active = true
     setLoading(true)
+    setBookings([])
     Promise.allSettled([getAppointments(getToken), getServices(getToken)])
       .then(([appointmentsResult, servicesResult]) => {
+        if (!active) return
         if (appointmentsResult.status === 'fulfilled') setBookings(appointmentsResult.value.filter((booking) => booking.userId === user.id))
         else console.error(appointmentsResult.reason)
         if (servicesResult.status === 'fulfilled') {
@@ -66,7 +76,8 @@ function ClientBookedPage() {
         }
         else console.error(servicesResult.reason)
       })
-      .finally(() => setLoading(false))
+      .finally(() => active && setLoading(false))
+    return () => { active = false }
   }, [getToken, isLoaded, user])
 
   const cancelBooking = async (id) => {
@@ -83,13 +94,16 @@ function ClientBookedPage() {
     [bookings, now],
   )
   const visibleBookings = showArchived ? archivedBookings : activeBookings
+  const pageCount = Math.ceil(visibleBookings.length / pageSize)
+  const pageBookings = visibleBookings.slice((page - 1) * pageSize, page * pageSize)
+
+  useEffect(() => { setPage(1) }, [showArchived])
+  useEffect(() => { if (pageCount && page > pageCount) setPage(pageCount) }, [page, pageCount])
 
   if (!isLoaded || (user && loading)) {
     return (
-      <div className="min-h-full">
-      <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 text-slate-600 shadow-sm">
-        <DatabaseLoading label="Loading appointments from the database…" className="py-0" />
-      </div>
+      <div className="min-h-full px-4 py-8">
+        <AppointmentsLoading />
       </div>
     )
   }
@@ -101,7 +115,7 @@ function ClientBookedPage() {
         <h1 className="text-2xl font-semibold text-slate-900">Sign in to view appointments</h1>
         <p className="mt-2 text-slate-600">Your booked appointments are connected to your account.</p>
         <Link
-          to="/sign-in?redirect_url=/booked"
+          to="/sign-in?redirect_url=/appointments"
           className="mt-6 inline-flex rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
         >
           Sign In
@@ -113,11 +127,12 @@ function ClientBookedPage() {
 
   return (
     <div className="min-h-full">
-      <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <main className="appointments-page mx-auto my-5 flex max-w-6xl flex-col gap-6 px-4 py-6 sm:my-8 sm:gap-8 sm:px-7 sm:py-8">
+      <div className="appointments-page-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold text-slate-900">
-            {showArchived ? 'Archived Appointments' : 'Booked Appointments'}
+          <p className="appointments-eyebrow">YOUR CARE</p>
+          <h1 className="mt-2 text-3xl font-semibold text-slate-900 sm:text-4xl">
+            {showArchived ? 'Appointment Archives' : 'Booked Appointments'}
           </h1>
           <p className="mt-2 text-slate-600">
             {showArchived
@@ -126,21 +141,15 @@ function ClientBookedPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => setShowArchived((current) => !current)}
-            className="inline-flex whitespace-nowrap rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            {showArchived ? 'Active Appointments' : 'Archives'}
-          </button>
           <Link
             to="/reservation"
-            className="inline-flex whitespace-nowrap rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+            className="appointments-new-button inline-flex whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold text-white transition"
           >
-            New Appointment
+            + New Appointment
           </Link>
         </div>
       </div>
+      <AppointmentsTabs showArchived={showArchived} onChange={setShowArchived} />
 
       {visibleBookings.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
@@ -155,16 +164,16 @@ function ClientBookedPage() {
         </div>
       ) : showArchived ? (
         <div className="space-y-3">
-          {visibleBookings.map((booking) => {
+          {pageBookings.map((booking) => {
             const status = getBookingStatus(booking)
 
             return (
-              <article key={booking.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <article key={booking.id} className="appointments-item rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 text-left">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                       <h2 className="text-base font-semibold text-slate-900">{booking.name}</h2>
-                      <p className="text-sm text-slate-500">{booking.date}</p>
+                      <p className="text-sm text-slate-500">{booking.time && `${formatAppointmentTime(booking.time)} · `}{formatAppointmentDate(booking.date)}</p>
                     </div>
                     <div className="mt-1 space-y-1 text-sm text-slate-600">
                       <p className="truncate"><span className="font-medium text-slate-700">Service:</span> {serviceLabel(booking, servicesById)}</p>
@@ -182,54 +191,40 @@ function ClientBookedPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {visibleBookings.map((booking) => {
+          {pageBookings.map((booking) => {
             const status = getBookingStatus(booking)
             const canEdit = isBookingEditable(booking, now)
 
             return (
-              <article key={booking.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-semibold text-slate-900">{booking.name}</h2>
-                      <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${getStatusClasses(status)}`}>
-                        {getStatusLabel(status)}
-                      </span>
-                    </div>
-                    <div className="mt-2 space-y-1 text-sm text-slate-600">
-                      <p><span className="font-medium text-slate-700">Date:</span> {booking.date}</p>
-                      <p><span className="font-medium text-slate-700">Time:</span> {booking.time}</p>
-                      <p><span className="font-medium text-slate-700">Duration:</span> {booking.duration} minutes</p>
-                      <p><span className="font-medium text-slate-700">Service:</span> {serviceLabel(booking, servicesById)}</p>
-                      <p><span className="font-medium text-slate-700">Dentist:</span> {dentistLabel(booking, dentistsById)}</p>
-                      <p><span className="font-medium text-slate-700">Price:</span> {priceLabel(booking, servicesById)}</p>
-                    </div>
-                  </div>
-
-                  <div className={`min-w-56 rounded-2xl p-3 text-sm ${
-                    status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-slate-50 text-slate-600'
-                  }`}>
-                    <p className="font-medium">{status === 'pending' ? 'Edit window' : 'Approval status'}</p>
-                    <p className="mt-1 font-mono">
-                      {status === 'pending' ? formatCountdown(booking.editableUntil) : getStatusLabel(status)}
-                    </p>
-                  </div>
+              <article key={booking.id} className="appointments-item appointment-booking-card rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                <div className="appointment-booking-heading">
+                  <span className="appointment-patient-avatar" aria-hidden="true">{initials(booking.name || 'Patient')}</span>
+                  <div className="min-w-0 flex-1"><h2 className="truncate text-lg font-semibold text-slate-900">{booking.name || 'Patient'}</h2><p className="mt-1 inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">{serviceLabel(booking, servicesById)}</p></div>
+                  <div className={`appointment-status-box ${status === 'pending' ? 'is-pending' : 'is-confirmed'}`}><p>{status === 'pending' ? 'Editable window' : 'Appointment status'}</p><strong>{status === 'pending' ? formatCountdown(booking.editableUntil) : getStatusLabel(status)}</strong></div>
+                </div>
+                <div className="appointment-booking-facts">
+                  <AppointmentFact icon={Clock3} label="Time" value={formatAppointmentTime(booking.time)} />
+                  <AppointmentFact icon={CalendarDays} label="Date" value={formatAppointmentDate(booking.date)} />
+                  <AppointmentFact icon={Clock3} label="Duration" value={`${booking.duration} minutes`} />
+                  <AppointmentFact icon={ClipboardList} label="Issue" value={booking.medicalIssue || 'Not provided'} />
+                  <AppointmentFact icon={UserRound} label="Dentist" value={dentistLabel(booking, dentistsById)} />
+                  <AppointmentFact icon={CalendarDays} label="Price" value={priceLabel(booking, servicesById)} />
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-3">
+                <div className="appointment-booking-actions">
                   {status !== 'approved' && <button
                     type="button"
                     onClick={() => navigate(`/reservation?edit=${booking.id}`)}
                     disabled={!canEdit}
-                    className="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="appointment-edit-button rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Edit
+                    <Pencil size={15}/> Edit appointment
                   </button>}
                   {booking.profileId && (
                     <button
                       type="button"
                       onClick={() => navigate(`/patients/${booking.profileId}`)}
-                      className="rounded-full border border-sky-200 px-5 py-2.5 text-sm font-semibold text-sky-700 transition hover:bg-sky-50"
+                      className="rounded-xl border border-sky-200 px-4 py-2.5 text-sm font-semibold text-sky-700 transition hover:bg-sky-50"
                     >
                       Patient Details
                     </button>
@@ -238,9 +233,9 @@ function ClientBookedPage() {
                     type="button"
                     onClick={() => cancelBooking(booking.id)}
                     disabled={!canEdit}
-                    className="rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="appointment-cancel-button rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Cancel
+                    <Trash2 size={15}/> Cancel appointment
                   </button>}
                 </div>
               </article>
@@ -248,12 +243,13 @@ function ClientBookedPage() {
           })}
         </div>
       )}
+      <PaginationControls page={page} pageCount={pageCount} total={visibleBookings.length} pageSize={pageSize} onPageChange={setPage} />
       {!showArchived && (
         <div className="rounded-2xl border border-sky-100 bg-sky-50/80 p-4 text-sm text-sky-800">
           Approved appointments whose date has passed and declined appointments will be hidden in the Archives tab.
         </div>
       )}
-    </div>
+      </main>
     </div>
   )
 }
@@ -270,3 +266,10 @@ function priceLabel(booking, servicesById) {
   const price = booking.servicePrice ?? servicesById[booking.serviceId || booking.service_id]?.price
   return Number.isFinite(Number(price)) ? Number(price) === 0 ? 'Free' : `$${Number(price).toFixed(2)}` : 'Price unavailable'
 }
+
+function initials(name) { return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() }
+
+function AppointmentFact({ icon: Icon, label, value }) {
+  return <div className="appointment-fact"><span><Icon size={17}/></span><div><p>{label}</p><strong title={value}>{value}</strong></div></div>
+}
+AppointmentFact.propTypes = { icon: PropTypes.elementType.isRequired, label: PropTypes.string.isRequired, value: PropTypes.string.isRequired }
