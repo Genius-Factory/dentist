@@ -7,8 +7,9 @@ import { getFullName, profileToBookingFields } from '../lib/patientProfiles'
 import { createAppointment, getAppointments, getAvailability, getClinicSettings, getProfiles, getServices, updateAppointment } from '../lib/recordsApi'
 import { isSecretaryRole } from '../lib/bookings'
 import DatabaseLoading from '../components/DatabaseLoading'
+import DentistAvatar from '../components/DentistAvatar'
 import { formatPrice } from '../components/ServicesManager'
-import { BriefcaseMedical, CalendarDays, ChevronLeft, ChevronRight, Clock3, ExternalLink, Stethoscope, UserRound, X } from 'lucide-react'
+import { BriefcaseMedical, CalendarDays, ChevronLeft, ChevronRight, Clock3, ExternalLink, Stethoscope, X } from 'lucide-react'
 
 const blank = { profileId: '', serviceId: '', dentistId: '', name: '', dateOfBirth: '', guardianContact: '', medicalIssue: '', emergencyLevel: 'low', duration: 30, date: '', time: '' }
 const steps = ['Service', 'Dentist', 'Date & Time', 'Patient Details', 'Confirm']
@@ -89,12 +90,12 @@ export default function ReservationPage() {
       {step === 1 && <div><h2 className="text-xl font-semibold">Select a service</h2><p className="mt-1 text-sm text-slate-500">Only currently active services can be booked.</p>{bookableServices.length === 0 ? <p className="mt-6 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">There are no active services available right now.</p> : <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{bookableServices.map((item) => <article key={item.id} className="flex flex-col rounded-2xl border border-slate-200 p-5"><h3 className="font-semibold">{item.name}</h3><p className="mt-2 flex-1 text-sm text-slate-500">{item.description}</p><div className="mt-4 flex justify-between text-sm"><span>{item.duration} min</span><strong>{formatPrice(item.price)}</strong></div><button onClick={() => selectService(item)} className="mt-5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Select</button></article>)}</div>}</div>}
       {step === 2 && <div>
         <h2 className="text-xl font-semibold">Choose a dentist</h2>
-        <p className="mt-1 text-sm text-slate-500">{service.name} Â· {service.duration} minutes</p>
+        <p className="mt-1 text-sm text-slate-500">{service.name} · {service.duration} minutes</p>
         {service.dentists.length ? <div className="mt-5 grid gap-3">
           {service.dentists.map((item) => <article key={item.id} className={`flex items-center gap-2.5 rounded-2xl border p-2 transition sm:gap-3 sm:px-3 ${dentist?.id === item.id ? 'border-blue-600 bg-blue-50/80 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-300'}`}>
             <button type="button" onClick={() => set('dentistId', item.id)} aria-pressed={dentist?.id === item.id} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl py-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:gap-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-blue-50 text-blue-600">{item.profileImageUrl ? <img src={item.profileImageUrl} alt="" className="h-full w-full object-cover" /> : <UserRound size={23} />}</span>
-              <span className="min-w-0"><strong className="block truncate text-sm font-semibold text-slate-900">{item.name}</strong><span className="mt-0.5 block text-xs text-slate-500">{item.specialty || 'General Dentist'} <span aria-hidden="true">â€¢</span> {item.yearsOfExperience === 0 ? 'Trainee' : Number.isFinite(Number(item.yearsOfExperience)) ? `${item.yearsOfExperience} ${item.yearsOfExperience === 1 ? 'year' : 'years'} of experience` : 'Experience not listed'}</span></span>
+              <DentistAvatar src={item.profileImageUrl} name={item.name} className="h-10 w-10" />
+              <span className="min-w-0"><strong className="block truncate text-sm font-semibold text-slate-900">{item.name}</strong><span className="mt-0.5 block text-xs text-slate-500">{item.specialty || 'General Dentist'} <span aria-hidden="true">•</span> {item.yearsOfExperience === 0 ? 'Trainee' : Number.isFinite(Number(item.yearsOfExperience)) ? `${item.yearsOfExperience} ${item.yearsOfExperience === 1 ? 'year' : 'years'} of experience` : 'Experience not listed'}</span></span>
             </button>
             <button type="button" onClick={() => setProfileDoctor(item)} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-2.5 py-2 text-xs font-medium text-blue-700 transition hover:bg-blue-50 sm:px-3">View profile <ExternalLink size={14}/></button>
             <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${dentist?.id === item.id ? 'border-blue-600' : 'border-slate-300'}`} aria-hidden="true">{dentist?.id === item.id && <span className="h-2.5 w-2.5 rounded-full bg-blue-600"/>}</span>
@@ -135,12 +136,11 @@ function dateKey(date) {
 }
 
 function DentistProfileDialog({ doctor, services, onClose, onSelect }) {
-  const initials = doctor.name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()
   return <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4" role="presentation" onMouseDown={onClose}>
-    <section className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="dentist-profile-title" onMouseDown={event => event.stopPropagation()}>
+    <section className="dentist-profile-dialog relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="dentist-profile-title" onMouseDown={event => event.stopPropagation()}>
       <button type="button" onClick={onClose} aria-label="Close dentist profile" className="absolute right-4 top-4 z-10 rounded-full border border-slate-200 bg-white p-2 text-slate-600 shadow-sm hover:bg-slate-50"><X size={18}/></button>
-      <div className="bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-100 px-6 pb-5 pt-8 sm:px-8"><div className="flex items-center gap-4">
-        {doctor.profileImageUrl ? <img src={doctor.profileImageUrl} alt={doctor.name} className="h-20 w-20 rounded-full border-4 border-white object-cover shadow-md"/> : <div className="grid h-20 w-20 place-items-center rounded-full border-4 border-white bg-white/75 text-2xl font-bold text-blue-700 shadow-md" aria-hidden="true">{initials}</div>}
+      <div className="dentist-profile-header px-6 pb-5 pt-8 sm:px-8"><div className="flex items-center gap-4">
+        <DentistAvatar src={doctor.profileImageUrl} name={doctor.name} iconSize={36} className="h-20 w-20 border-4 border-white shadow-md" />
         <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-[.16em] text-blue-600">Dentist profile</p><h2 id="dentist-profile-title" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{doctor.name}</h2></div>
       </div></div>
       <div className="space-y-5 p-6 sm:p-8">
@@ -149,7 +149,7 @@ function DentistProfileDialog({ doctor, services, onClose, onSelect }) {
           <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4"><BriefcaseMedical size={19} className="shrink-0 text-blue-600"/><div><p className="text-xs text-slate-500">Experience</p><p className="mt-0.5 text-sm font-semibold text-slate-900">{doctor.yearsOfExperience === 0 ? 'Trainee' : doctor.yearsOfExperience ? `${doctor.yearsOfExperience} ${doctor.yearsOfExperience === 1 ? 'year' : 'years'}` : 'Experienced professional'}</p></div></div>
         </div>
         {doctor.bio && <div><h3 className="text-sm font-semibold text-slate-900">About</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{doctor.bio}</p></div>}
-        {services.length > 0 && <div><h3 className="text-sm font-semibold text-slate-900">Services</h3><div className="mt-2 flex flex-wrap gap-2">{services.map(name => <span key={name} className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">{name}</span>)}</div></div>}
+        {services.length > 0 && <div><h3 className="text-sm font-semibold text-slate-900">Services</h3><div className="mt-2 flex flex-wrap gap-2">{services.map(name => <span key={name} className="dentist-profile-service rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">{name}</span>)}</div></div>}
         <button type="button" onClick={onSelect} className="w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">Select {doctor.name}</button>
       </div>
     </section>

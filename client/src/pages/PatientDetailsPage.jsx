@@ -39,6 +39,10 @@ function appointmentTime(booking) {
 
 const fieldClass = 'mt-2 block w-full rounded-2xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500'
 
+function RequiredMark() {
+  return <span aria-hidden="true" className="ml-1 text-red-500">*</span>
+}
+
 function SectionDivider({ label }) {
   return (
     <div className="flex items-center gap-4 sm:col-span-2">
@@ -181,6 +185,7 @@ function ProfileForm({ initialProfile, onCancel, onSave, onRemovePicture, onSave
       }}
       className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
     >
+      <p className="mb-5 text-sm text-slate-500"><RequiredMark /> Required fields</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center">
           <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky-100 to-cyan-200 text-2xl font-semibold text-cyan-800">
@@ -222,30 +227,30 @@ function ProfileForm({ initialProfile, onCancel, onSave, onRemovePicture, onSave
           </div>
         </div>
         <SectionDivider label="Personal Details" />
-        <label className="text-sm font-medium text-slate-700">First Name<input name="firstName" value={form.firstName} onChange={update} required className={fieldClass} /></label>
-        <label className="text-sm font-medium text-slate-700">Last Name<input name="lastName" value={form.lastName} onChange={update} required className={fieldClass} /></label>
-        <label className="text-sm font-medium text-slate-700">Date of Birth<input type="date" name="dateOfBirth" value={form.dateOfBirth} max={todayValue} onChange={update} required className={fieldClass} /></label>
-        <label className="text-sm font-medium text-slate-700">Gender<select name="gender" value={form.gender} onChange={update} required className={fieldClass}><option value="">Select gender</option><option>Male</option><option>Female</option></select></label>
+        <label className="text-sm font-medium text-slate-700">First Name<RequiredMark /><input name="firstName" value={form.firstName} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700">Last Name<RequiredMark /><input name="lastName" value={form.lastName} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700">Date of Birth<RequiredMark /><input type="date" name="dateOfBirth" value={form.dateOfBirth} max={todayValue} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700">Gender<RequiredMark /><select name="gender" value={form.gender} onChange={update} required className={fieldClass}><option value="">Select gender</option><option>Male</option><option>Female</option></select></label>
         <SectionDivider label="Contact Information" />
-        <label className="text-sm font-medium text-slate-700">Phone<input name="phone" value={form.phone} onChange={update} required className={fieldClass} /></label>
-        <label className="text-sm font-medium text-slate-700">Email<input type="email" name="email" value={form.email} onChange={update} required className={fieldClass} /></label>
-        <label className="text-sm font-medium text-slate-700 sm:col-span-2">Address<input name="address" value={form.address} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700">Phone<RequiredMark /><input name="phone" value={form.phone} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700">Email<RequiredMark /><input type="email" name="email" value={form.email} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700 sm:col-span-2">Address<RequiredMark /><input name="address" value={form.address} onChange={update} required className={fieldClass} /></label>
         {isMinor && (
           <>
             <SectionDivider label="Guardian Information" />
-            <label className="text-sm font-medium text-slate-700">Guardian Name<input name="guardianName" value={form.guardianName || ''} onChange={update} required className={fieldClass} /></label>
-            <label className="text-sm font-medium text-slate-700">Relationship<input name="guardianRelationship" value={form.guardianRelationship || ''} onChange={update} required className={fieldClass} /></label>
-            <label className="text-sm font-medium text-slate-700">Guardian Phone<input name="guardianPhone" value={form.guardianPhone || ''} onChange={update} required className={fieldClass} /></label>
+            <label className="text-sm font-medium text-slate-700">Guardian Name<RequiredMark /><input name="guardianName" value={form.guardianName || ''} onChange={update} required className={fieldClass} /></label>
+            <label className="text-sm font-medium text-slate-700">Relationship<RequiredMark /><input name="guardianRelationship" value={form.guardianRelationship || ''} onChange={update} required className={fieldClass} /></label>
+            <label className="text-sm font-medium text-slate-700">Guardian Phone<RequiredMark /><input name="guardianPhone" value={form.guardianPhone || ''} onChange={update} required className={fieldClass} /></label>
           </>
         )}
         <SectionDivider label="Emergency Contact" />
-        <label className="text-sm font-medium text-slate-700">Emergency Contact<input name="emergencyContactName" value={form.emergencyContactName} onChange={update} required className={fieldClass} /></label>
-        <label className="text-sm font-medium text-slate-700">Relationship<input name="emergencyContactRelationship" value={form.emergencyContactRelationship} onChange={update} required className={fieldClass} /></label>
-        <label className="text-sm font-medium text-slate-700">Emergency Phone<input name="emergencyContactPhone" value={form.emergencyContactPhone} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700">Emergency Contact<RequiredMark /><input name="emergencyContactName" value={form.emergencyContactName} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700">Relationship<RequiredMark /><input name="emergencyContactRelationship" value={form.emergencyContactRelationship} onChange={update} required className={fieldClass} /></label>
+        <label className="text-sm font-medium text-slate-700">Emergency Phone<RequiredMark /><input name="emergencyContactPhone" value={form.emergencyContactPhone} onChange={update} required className={fieldClass} /></label>
         <SectionDivider label="Preferences" />
-        <label className="text-sm font-medium text-slate-700">Preferred Contact<select name="preferredContactMethod" value={form.preferredContactMethod === 'SMS' ? 'WhatsApp' : form.preferredContactMethod} onChange={update} required className={fieldClass}><option>Phone</option><option>Email</option><option>WhatsApp</option></select></label>
-        <label className="text-sm font-medium text-slate-700">Communication<select name="communicationPreference" value={form.communicationPreference === 'SMS' ? 'WhatsApp' : form.communicationPreference} onChange={update} required className={fieldClass}><option>WhatsApp</option><option>Email</option><option>Phone call</option></select></label>
-        <label className="text-sm font-medium text-slate-700">Language<select name="language" value={form.language} onChange={update} required className={fieldClass}><option>English</option><option>French</option><option>Arabic</option></select></label>
+        <label className="text-sm font-medium text-slate-700">Preferred Contact<RequiredMark /><select name="preferredContactMethod" value={form.preferredContactMethod === 'SMS' ? 'WhatsApp' : form.preferredContactMethod} onChange={update} required className={fieldClass}><option>Phone</option><option>Email</option><option>WhatsApp</option></select></label>
+        <label className="text-sm font-medium text-slate-700">Communication<RequiredMark /><select name="communicationPreference" value={form.communicationPreference === 'SMS' ? 'WhatsApp' : form.communicationPreference} onChange={update} required className={fieldClass}><option>WhatsApp</option><option>Email</option><option>Phone call</option></select></label>
+        <label className="text-sm font-medium text-slate-700">Language<RequiredMark /><select name="language" value={form.language} onChange={update} required className={fieldClass}><option>English</option><option>French</option><option>Arabic</option></select></label>
         <SectionDivider label="Medical Notes" />
         <label className="text-sm font-medium text-slate-700 sm:col-span-2">Allergies <span className="font-normal text-slate-400">(optional)</span><input name="allergies" value={form.allergies} onChange={update} placeholder="Comma separated" className={fieldClass} /><span className="mt-2 block text-xs font-normal text-slate-500">Leave empty if you have no allergies.</span></label>
         <label className="text-sm font-medium text-slate-700 sm:col-span-2">Notes <span className="font-normal text-slate-400">(optional)</span><textarea name="notes" value={form.notes} onChange={update} rows={3} className={fieldClass} /></label>
@@ -259,6 +264,11 @@ function ProfileForm({ initialProfile, onCancel, onSave, onRemovePicture, onSave
 }
 
 export default function PatientDetailsPage({ forceCreate = false }) {
+  const { user } = useUser()
+  return <PatientDetails key={`${user?.id}:${user?.publicMetadata?.role}`} forceCreate={forceCreate} />
+}
+
+function PatientDetails({ forceCreate }) {
   const navigate = useNavigate()
   const { profileId } = useParams()
   const [searchParams] = useSearchParams()
@@ -278,15 +288,21 @@ export default function PatientDetailsPage({ forceCreate = false }) {
 
   useEffect(() => {
     if (!isLoaded || !user) return
+    let active = true
     setLoadingRecords(true)
+    setProfiles([])
+    setBookings([])
     Promise.all([getProfiles(getToken), getAppointments(getToken)]).then(([visibleProfiles, appointments]) => {
+    if (!active) return
+    visibleProfiles = visibleProfiles.filter((profile) => isStaff || profile.userId === user.id)
     setProfiles(visibleProfiles)
-    setBookings(appointments)
+    setBookings(appointments.filter((booking) => isStaff || booking.userId === user.id))
     if (profileId) setSelectedId(profileId)
     if (!profileId && visibleProfiles[0]) setSelectedId(visibleProfiles[0].id)
     if ((forceCreate || searchParams.get('create') === '1') && canCreateProfile) setMode('create')
-    }).catch(console.error).finally(() => setLoadingRecords(false))
-  }, [canCreateProfile, forceCreate, getToken, isLoaded, profileId, searchParams, user])
+    }).catch(console.error).finally(() => active && setLoadingRecords(false))
+    return () => { active = false }
+  }, [canCreateProfile, forceCreate, getToken, isLoaded, isStaff, profileId, searchParams, user])
 
   const selectedProfile = profiles.find((profile) => profile.id === selectedId) || null
   const canEdit = Boolean(selectedProfile && !isStaff && selectedProfile.userId === user?.id)

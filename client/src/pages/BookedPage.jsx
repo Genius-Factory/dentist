@@ -16,6 +16,7 @@ import AppointmentsLoading from '../components/AppointmentsLoading'
 import AppointmentsTabs from '../components/AppointmentsTabs'
 import PaginationControls from '../components/PaginationControls'
 import SecretaryAppointmentsPage from './SecretaryAppointmentsPage'
+import { formatAppointmentDate, formatAppointmentTime } from '../lib/appointmentDateTime'
 
 function formatCountdown(editableUntil) {
   const remaining = new Date(editableUntil).getTime() - Date.now()
@@ -38,7 +39,7 @@ export default function BookedPage() {
     return <SecretaryAppointmentsPage />
   }
 
-  return <ClientBookedPage />
+  return <ClientBookedPage key={`${user?.id}:${user?.publicMetadata?.role}`} />
 }
 
 function ClientBookedPage() {
@@ -61,9 +62,12 @@ function ClientBookedPage() {
 
   useEffect(() => {
     if (!isLoaded || !user) return
+    let active = true
     setLoading(true)
+    setBookings([])
     Promise.allSettled([getAppointments(getToken), getServices(getToken)])
       .then(([appointmentsResult, servicesResult]) => {
+        if (!active) return
         if (appointmentsResult.status === 'fulfilled') setBookings(appointmentsResult.value.filter((booking) => booking.userId === user.id))
         else console.error(appointmentsResult.reason)
         if (servicesResult.status === 'fulfilled') {
@@ -72,7 +76,8 @@ function ClientBookedPage() {
         }
         else console.error(servicesResult.reason)
       })
-      .finally(() => setLoading(false))
+      .finally(() => active && setLoading(false))
+    return () => { active = false }
   }, [getToken, isLoaded, user])
 
   const cancelBooking = async (id) => {
@@ -168,7 +173,7 @@ function ClientBookedPage() {
                   <div className="min-w-0 text-left">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                       <h2 className="text-base font-semibold text-slate-900">{booking.name}</h2>
-                      <p className="text-sm text-slate-500">{booking.date}</p>
+                      <p className="text-sm text-slate-500">{booking.time && `${formatAppointmentTime(booking.time)} · `}{formatAppointmentDate(booking.date)}</p>
                     </div>
                     <div className="mt-1 space-y-1 text-sm text-slate-600">
                       <p className="truncate"><span className="font-medium text-slate-700">Service:</span> {serviceLabel(booking, servicesById)}</p>
@@ -198,8 +203,8 @@ function ClientBookedPage() {
                   <div className={`appointment-status-box ${status === 'pending' ? 'is-pending' : 'is-confirmed'}`}><p>{status === 'pending' ? 'Editable window' : 'Appointment status'}</p><strong>{status === 'pending' ? formatCountdown(booking.editableUntil) : getStatusLabel(status)}</strong></div>
                 </div>
                 <div className="appointment-booking-facts">
-                  <AppointmentFact icon={CalendarDays} label="Date" value={formatAppointmentDate(booking.date)} />
                   <AppointmentFact icon={Clock3} label="Time" value={formatAppointmentTime(booking.time)} />
+                  <AppointmentFact icon={CalendarDays} label="Date" value={formatAppointmentDate(booking.date)} />
                   <AppointmentFact icon={Clock3} label="Duration" value={`${booking.duration} minutes`} />
                   <AppointmentFact icon={ClipboardList} label="Issue" value={booking.medicalIssue || 'Not provided'} />
                   <AppointmentFact icon={UserRound} label="Dentist" value={dentistLabel(booking, dentistsById)} />
@@ -263,8 +268,6 @@ function priceLabel(booking, servicesById) {
 }
 
 function initials(name) { return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() }
-function formatAppointmentDate(value) { const date = new Date(`${value}T12:00:00`); return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) }
-function formatAppointmentTime(value) { if (!value) return 'Time not set'; const [hours, minutes] = value.split(':').map(Number); return Number.isNaN(hours) ? value : new Date(2000, 0, 1, hours, minutes || 0).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) }
 
 function AppointmentFact({ icon: Icon, label, value }) {
   return <div className="appointment-fact"><span><Icon size={17}/></span><div><p>{label}</p><strong title={value}>{value}</strong></div></div>

@@ -414,9 +414,31 @@ html[data-theme='dark'] .hero-art::after { background:radial-gradient(ellipse 66
 .service-dentist-controls button { display:grid; width:30px; height:30px; place-items:center; border:1px solid #d9e6f7; border-radius:50%; color:#1766dd; background:#fff; }
 .service-dentist-controls p { min-width:38px; color:#607697; font-size:11px; text-align:center; }
 .service-dentist-controls strong { color:#1766dd; }
-html[data-theme='dark'] .service-dentist-slide { border-color:#3b4d66; background:#172438; }
+html[data-theme='dark'] .service-dentist-card { border-color:#3b4d66; background:#172438; }
 html[data-theme='dark'] .service-dentist-card h3 { color:#f8fafc; }
 html[data-theme='dark'] .service-dentist-profile,html[data-theme='dark'] .service-dentist-controls button { border-color:#475569; color:#bfdbfe; background:#0f172a; }
+.service-dentist-profile:hover, .service-dentist-controls button:hover { background:#eaf3ff; }
+html[data-theme='dark'] .service-dentist-profile:hover,
+html[data-theme='dark'] .service-dentist-controls button:hover { background:#263b55; }
+html[data-theme='dark'] .service-dentist-avatar,
+html[data-theme='dark'] .service-dentist-card > img { color:#bfdbfe; background:#1e3a5f; }
+html[data-theme='dark'] .service-dentist-controls p { color:#cbd5e1; }
+html[data-theme='dark'] .service-dentist-controls strong { color:#93c5fd; }
+html[data-theme='dark'] .service-modal-close { color:#e2e8f0; background:#0f172a; }
+html[data-theme='dark'] .service-modal-copy > div { border-color:#475569; }
+.service-modal :is(button,a):focus-visible { outline:2px solid #3b82f6; outline-offset:3px; }
+
+/* Pair each profile surface with text and accents for the selected theme. */
+.dentist-profile-header { background:linear-gradient(135deg,#eff6ff,#f0f9ff,#e0e7ff); }
+.dentist-avatar { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; background:#eff6ff; color:#2563eb; }
+html[data-theme='dark'] .dentist-avatar { background:#1e3a5f; color:#bfdbfe; }
+html[data-theme='dark'] .dentist-profile-header { background:linear-gradient(135deg,#172554,#16324a,#263456); }
+html[data-theme='dark'] .dentist-profile-dialog :is(h2,h3) { color:#f8fafc !important; }
+html[data-theme='dark'] .dentist-profile-dialog :is(.text-blue-600,.text-blue-700) { color:#93c5fd; }
+html[data-theme='dark'] .dentist-profile-dialog .border-white { border-color:#334155; }
+html[data-theme='dark'] .dentist-profile-service { background:#172554; color:#bfdbfe; }
+html[data-theme='dark'] .dentist-profile-dialog .bg-slate-50 { background-color:#172438 !important; }
+.dentist-profile-dialog button:focus-visible { outline:2px solid #3b82f6; outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { .service-dentist-track { transition:none; } }
 .services-page button:focus-visible, .services-page a:focus-visible { outline:3px solid #79b0ff; outline-offset:3px; }
 @media (max-width: 1000px) { .service-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.services-hero-copy { width:60%; }.services-hero-image { left:30%; width:70%; }.service-contact-card { right:22px; }.services-highlights { max-width:540px; }.care-promises { gap:8px; } }

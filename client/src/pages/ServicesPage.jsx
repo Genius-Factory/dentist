@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Check, ChevronRight, ClipboardCheck,
   ExternalLink, HeartHandshake, LoaderCircle, ShieldCheck, SmilePlus, Sparkles, Stethoscope, Syringe, X,
 } from 'lucide-react'
 import ServiceCarousel from '../components/ServiceCarousel'
+import DentistAvatar from '../components/DentistAvatar'
 import serviceHero from '../assets/services/dental-services-hero.png'
 import clinicVisit from '../assets/clinic-visit.png'
 import { getPublicServices } from '../lib/recordsApi'
@@ -54,7 +56,7 @@ function ServiceDentistsCarousel({ doctors }) {
     <div className="service-dentist-viewport"><div className="service-dentist-track" style={{ transform: `translateX(-${active * 100}%)` }}>
       {pages.map((page, pageIndex) => <div className="service-dentist-page" key={pageIndex}>
         {page.map(doctor => <article className="service-dentist-card" key={doctor.id}>
-          {doctor.profileImageUrl ? <img src={doctor.profileImageUrl} alt={doctor.name} /> : <span className="service-dentist-avatar" aria-hidden="true">{doctor.name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()}</span>}
+          <DentistAvatar src={doctor.profileImageUrl} name={doctor.name} className="service-dentist-avatar" />
           <h3 title={doctor.name}>{doctor.name}</h3>
           <Link to={`/doctors/${encodeURIComponent(doctor.doctorId || doctor.id)}`} className="service-dentist-profile">View profile <ExternalLink size={12}/></Link>
         </article>)}
@@ -62,6 +64,15 @@ function ServiceDentistsCarousel({ doctors }) {
     </div></div>
     {pages.length > 1 && <div className="service-dentist-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous doctors"><ArrowLeft size={16}/></button><p aria-live="polite"><strong>{active + 1}</strong> / {pages.length}</p><button type="button" onClick={() => move(1)} aria-label="Next doctors"><ArrowRight size={16}/></button></div>}
   </section>
+}
+
+ServiceDentistsCarousel.propTypes = {
+  doctors: PropTypes.arrayOf(PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    doctorId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    name: PropTypes.string.isRequired,
+    profileImageUrl: PropTypes.string,
+  })).isRequired,
 }
 
 export default function ServicesPage() {
