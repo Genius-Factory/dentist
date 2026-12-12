@@ -23,7 +23,7 @@ async function serve(db, t) {
 test('inbox protects reads and writes, rejects invalid input before data access', async t => {
   const queries = [];
   const call = await serve({ query: async sql => { queries.push(sql); return { rows: [] }; } }, t);
-  for (const [path, method, body] of [['/', 'GET'], ['/one', 'PATCH', { status: 'handled' }], ['/manual', 'POST', { name: 'Jane' }]]) {
+  for (const [path, method, body] of [['/', 'GET'], ['/unread-count', 'GET'], ['/one', 'PATCH', { status: 'handled' }], ['/manual', 'POST', { name: 'Jane' }]]) {
     assert.equal((await call(path, { role: null, method, body })).status, 401);
     assert.equal((await call(path, { role: 'client', method, body })).status, 403);
   }
@@ -54,6 +54,7 @@ test('PostgreSQL: legacy records, persistent actions, filters, counts and paging
   assert.equal(result.status, 200); assert.equal(result.cache, 'no-store');
   assert.deepEqual(result.data.items.map(x => x.id), ['new','mid','old']);
   assert.deepEqual(result.data.stats, { total: 3, unread: 2, read: 1 });
+  assert.deepEqual((await call('/unread-count')).data, { unread: 2 });
   assert.equal(result.data.items.find(x => x.id === 'old').status, 'handled');
   for (const role of ['admin', 'superadmin', 'secretary']) assert.equal((await call('/', { role })).status, 200);
   assert.deepEqual((await call('/?sort=oldest')).data.items.map(x => x.id), ['old','mid','new']);
@@ -68,6 +69,10 @@ test('PostgreSQL: legacy records, persistent actions, filters, counts and paging
   assert.equal(result.data.items[0].id, 'new'); assert.equal(result.data.items[0].favorite, true); assert.equal(result.data.items[0].status, 'handled');
   assert.deepEqual(result.data.counts, { all: 2, unread: 1, read: 1, archived: 1 });
   assert.deepEqual(result.data.stats, { total: 3, unread: 1, read: 2 });
+  assert.deepEqual((await call('/unread-count')).data, { unread: 1 });
+  await call('/mid', { method: 'PATCH', body: { archived: true } });
+  assert.deepEqual((await call('/unread-count')).data, { unread: 0 });
+  await call('/mid', { method: 'PATCH', body: { archived: false } });
   assert.equal((await call('/?tab=archived&favorite=true')).data.total, 1);
   assert.equal((await call('/missing', { method: 'PATCH', body: { archived: true } })).status, 404);
   await call('/new', { method: 'PATCH', body: { archived: false } });

@@ -74,5 +74,19 @@ export const voidPayment = (getToken, id, paymentId, reason) => request(getToken
 export const getPublicClinic = () => request(async () => null, '/api/contact/clinic')
 export const sendContactMessage = (body) => request(async () => null, '/api/contact', { method: 'POST', body: JSON.stringify(body) })
 export const getEnquiries = (getToken, params = {}, signal) => request(getToken, `/api/contact?${new URLSearchParams(params)}`, { signal })
-export const createEnquiry = (getToken, body) => request(getToken, '/api/contact/manual', { method: 'POST', body: JSON.stringify(body) })
-export const updateEnquiry = (getToken, id, changes) => request(getToken, `/api/contact/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(typeof changes === 'string' ? { status: changes } : changes) })
+export const getUnreadEnquiryCount = async (getToken, signal) => {
+  try { return await request(getToken, '/api/contact/unread-count', { signal }) }
+  catch (error) {
+    // Older running servers already provide this count on the paginated inbox.
+    if (error.status !== 404 || signal?.aborted) throw error
+    const inbox = await getEnquiries(getToken, { tab: 'unread', limit: 1 }, signal)
+    return { unread: inbox.counts.unread }
+  }
+}
+export const INQUIRIES_CHANGED_EVENT = 'clinic:inquiries-changed'
+function notifyInquiryChange(result) {
+  window.dispatchEvent(new Event(INQUIRIES_CHANGED_EVENT))
+  return result
+}
+export const createEnquiry = (getToken, body) => request(getToken, '/api/contact/manual', { method: 'POST', body: JSON.stringify(body) }).then(notifyInquiryChange)
+export const updateEnquiry = (getToken, id, changes) => request(getToken, `/api/contact/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(typeof changes === 'string' ? { status: changes } : changes) }).then(notifyInquiryChange)

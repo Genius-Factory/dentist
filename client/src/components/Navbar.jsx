@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { UserButton, useUser, SignedIn, SignedOut } from '@clerk/clerk-react'
+import { UserButton, useAuth, useUser, SignedIn, SignedOut } from '@clerk/clerk-react'
 import { CalendarCheck, Database, HeartHandshake, Home, Inbox, LayoutDashboard, LogIn, Menu, Moon, Sun, Sparkles, Stethoscope, Users, X, Mail } from 'lucide-react'
 import { isSecretaryRole, normalizeRole } from '../lib/bookings'
+import { getUnreadEnquiryCount, INQUIRIES_CHANGED_EVENT } from '../lib/recordsApi'
 // import { useCart } from '../contexts/CartContext'
 
 export default function Navbar() {
   const { user } = useUser()
+  const { getToken } = useAuth()
   const role = normalizeRole(user?.publicMetadata?.role)
   const isAdmin = ['admin', 'superadmin'].includes(role)
   const isSecretary = isSecretaryRole(role)
   const loc = useLocation()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('theme')
     return savedTheme === 'dark'
@@ -24,6 +27,33 @@ export default function Navbar() {
     document.documentElement.style.colorScheme = theme
     localStorage.setItem('theme', theme)
   }, [isDarkMode])
+
+  useEffect(() => {
+    setUnreadCount(0)
+    if (!user?.id || !(isAdmin || isSecretary)) return
+    let controller
+    const refresh = () => {
+      if (document.visibilityState === 'hidden') return
+      controller?.abort()
+      const current = new AbortController()
+      controller = current
+      getUnreadEnquiryCount(getToken, current.signal).then(({ unread }) => {
+        if (!current.signal.aborted) setUnreadCount(unread)
+      }).catch(() => { /* Keep the last known count during temporary connection failures. */ })
+    }
+    refresh()
+    const interval = window.setInterval(refresh, 60000)
+    window.addEventListener(INQUIRIES_CHANGED_EVENT, refresh)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      controller?.abort()
+      window.clearInterval(interval)
+      window.removeEventListener(INQUIRIES_CHANGED_EVENT, refresh)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [getToken, isAdmin, isSecretary, user?.id])
 
   const active = (path) =>
     loc.pathname === path
@@ -58,11 +88,15 @@ export default function Navbar() {
         {(isAdmin || isSecretary) && <Link
           to="/contact/inbox"
           onClick={() => setMobileOpen(false)}
-          title="Inquiries"
-          className={`sidebar-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${active('/contact/inbox')}`}
+          title={unreadCount > 0 ? `Inquiries (${unreadCount} unread)` : 'Inquiries'}
+          aria-label={unreadCount > 0 ? `Inquiries, ${unreadCount} unread messages` : 'Inquiries'}
+          className={`sidebar-nav-item relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${active('/contact/inbox')}`}
         >
-          <Inbox size={18} className="shrink-0" />
+          <span className="relative inline-flex shrink-0">
+            <Inbox size={18} />
+          </span>
           <span className={labelClass}>Inquiries</span>
+          {unreadCount > 0 && <span aria-hidden="true" className="ml-auto h-2 w-2 shrink-0 rounded-full bg-emerald-500 md:absolute md:right-2 md:top-2 md:group-hover/sidebar:static" />}
         </Link>}
         <Link
           to="/doctors"

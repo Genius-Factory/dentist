@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "test:contact": "vitest run src/pages/ContactInboxPage.test.jsx",
+    "test:contact": "vitest run src/pages/ContactInboxPage.test.jsx src/components/Navbar.test.jsx",
     "test:payments": "vitest run src/components/PaymentManager.test.jsx src/lib/recordsApi.test.js",
     "dev": "vite",
     "build": "vite build",

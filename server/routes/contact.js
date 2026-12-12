@@ -42,6 +42,12 @@ function createContactRouter(db, { authenticate, requireRole }) {
     if (notification === 'failed') require('../lib/logger').warn('Contact notification failed', { enquiryId: id });
     res.status(201).json({ id });
   });
+  router.get('/unread-count', authenticate, requireRole('admin', 'superadmin', 'secretary'), async (req, res) => {
+    await ensure();
+    res.set('Cache-Control', 'no-store');
+    const result = await db.query("SELECT count(*)::int AS unread FROM contact_enquiries WHERE status = 'new' AND NOT archived");
+    res.json(result.rows[0]);
+  });
   router.get('/', authenticate, requireRole('admin', 'superadmin', 'secretary'), async (req, res) => {
     await ensure();
     res.set('Cache-Control', 'no-store');

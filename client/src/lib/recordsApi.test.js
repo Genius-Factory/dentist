@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
-import { recordPayment } from './recordsApi'
+import { getUnreadEnquiryCount, recordPayment } from './recordsApi'
 
 afterEach(() => vi.unstubAllGlobals())
+test('unread indicator works when the running server has not loaded the new count endpoint', async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({ error: 'Route not found' }) })
+    .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ counts: { unread: 1 } }) })
+  vi.stubGlobal('fetch', fetch)
+  await expect(getUnreadEnquiryCount(async () => 'token')).resolves.toEqual({ unread: 1 })
+  expect(fetch.mock.calls[1][0]).toContain('/api/contact?tab=unread&limit=1')
+})
 test('HTTP errors expose status without changing the submitted retry payload', async () => {
   const fetch = vi.fn(async () => ({ ok: false, status: 409, json: async () => ({ error: 'Payment exceeds the remaining balance' }) }))
   vi.stubGlobal('fetch', fetch)
