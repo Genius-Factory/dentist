@@ -73,5 +73,6 @@ export const voidPayment = (getToken, id, paymentId, reason) => request(getToken
 
 export const getPublicClinic = () => request(async () => null, '/api/contact/clinic')
 export const sendContactMessage = (body) => request(async () => null, '/api/contact', { method: 'POST', body: JSON.stringify(body) })
-export const getEnquiries = (getToken) => request(getToken, '/api/contact')
-export const updateEnquiry = (getToken, id, status) => request(getToken, `/api/contact/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) })
+export const getEnquiries = (getToken, params = {}, signal) => request(getToken, `/api/contact?${new URLSearchParams(params)}`, { signal })
+export const createEnquiry = (getToken, body) => request(getToken, '/api/contact/manual', { method: 'POST', body: JSON.stringify(body) })
+export const updateEnquiry = (getToken, id, changes) => request(getToken, `/api/contact/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(typeof changes === 'string' ? { status: changes } : changes) })

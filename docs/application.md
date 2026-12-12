@@ -675,3 +675,41 @@ This section records behavior visible in the repository so maintainers can disti
 When behavior changes, update the matching workflow, permission, API, configuration, and schema sections together. Pay particular attention to the distinction between UI controls and server checks. Update dependency ranges from the package manifests when necessary.
 
 The documentation generator only reads its Markdown and presentation assets. It does not inspect `.env` files, export patient data, query the database, invoke Clerk, or start the application. No live account or patient data is embedded in the generated HTML.
+
+## Contact inquiries dashboard
+
+Staff can open **Inquiries** in the sidebar, or **Contact Us → View contact enquiries**, at `/contact/inbox`. Access is limited to admin, superadmin, and secretary accounts on both the client and API.
+
+The dashboard extends the existing `contact_enquiries` table. Existing `new` records are unread; existing `handled` records are read. Archiving is independent of read status, so restoring an inquiry preserves its status. Favorites also persist in PostgreSQL. No inquiry deletion action is exposed.
+
+Run the additive migration from the server directory before deployment:
+
+```powershell
+npm run migrate:contact
+```
+
+The migration requires PostgreSQL 12+ and permission to enable the trusted `pg_trgm` extension. It adds archive/favorite flags, subject/source fields, and indexes, including a GIN index for substring search across sender name, email, message, and subject. The existing runtime table initialization also applies the additive column upgrade; the deployment migration creates the search index. Neither path rewrites or deletes existing records.
+
+The summary cards count **all stored records**, including archives. The All, Read, and Unread tabs count **nonarchived** records; Archived counts archived records. Tab counts follow the current search, favorite, and source filters, while the summary cards remain global. Search is debounced; filtering, sorting, bounded pagination (20 per page, API maximum 100), and counts run on the server. Counts and items come from one database statement. Equal timestamps use the inquiry ID as a stable ordering tie breaker.
+
+`GET /api/contact` accepts `search`, `tab` (`all`, `read`, `unread`, `archived`), `sort` (`newest`, `oldest`, `unread`), `favorite`, `source`, `page`, and `limit`. It returns `{ items, stats, counts, sources, pagination, clinicEmail }`. `PATCH /api/contact/:id` accepts explicit `status` (`new`, `handled`, or `read`), `archived` (boolean), and `favorite` (boolean). `read` is saved as the existing `handled` status. `POST /api/contact/manual` records staff-entered inquiries in the same table with source `Manual Entry`. Public form submission and its notifications continue using the existing endpoint.
+
+Reply prepares the recipient, inquiry reference, subject, and original message in the installed mail application. Staff must select their clinic sender account there; browsers cannot force a sender for `mailto:` links. Set `CLINIC_EMAIL` to also enable **More options → Reply in clinic Gmail**, which opens Gmail with the clinic account selected (for clinics using Gmail/Google Workspace). Sending remains a manual action. This change does not ingest incoming email automatically. More options also expands the complete message or copies the sender email.
+
+Contact responses use `Cache-Control: no-store`. Contact search query strings are omitted from HTTP/error request-path logs, and submitted values use parameterized SQL. The UI handles loading, empty results, failed requests with retry, and action feedback.
+
+Validation:
+
+```powershell
+npm --prefix client run test:contact
+npm --prefix server run test:contact
+```
+
+The database integration test is opt-in. It uses a session-local legacy table inside a rolled-back transaction with `search_path = pg_temp`, so it cannot access existing clinic records. Configure `TEST_DATABASE_URL` (or the server's `DATABASE_URL`) and run:
+
+```powershell
+$env:CONTACT_DB_TEST = '1'
+node server/tests/contact-inbox.test.js
+```
+
+For a local database without SSL, also set `PG_TEST_NO_SSL=1`. The test checks repeated migration, preservation of legacy status, read/archive/favorite updates, staff access, searches, sort orders, counts, and pagination beyond 100 records.

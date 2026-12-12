@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { UserButton, useUser, SignedIn, SignedOut } from '@clerk/clerk-react'
-import { CalendarCheck, Database, HeartHandshake, Home, LayoutDashboard, LogIn, Menu, Moon, Sun, Sparkles, Stethoscope, Users, X, Mail } from 'lucide-react'
+import { CalendarCheck, Database, HeartHandshake, Home, Inbox, LayoutDashboard, LogIn, Menu, Moon, Sun, Sparkles, Stethoscope, Users, X, Mail } from 'lucide-react'
 import { isSecretaryRole, normalizeRole } from '../lib/bookings'
 // import { useCart } from '../contexts/CartContext'
 
@@ -55,6 +55,15 @@ export default function Navbar() {
         <span className={labelClass}>Contact Us</span>
       </Link>
       <SignedIn>
+        {(isAdmin || isSecretary) && <Link
+          to="/contact/inbox"
+          onClick={() => setMobileOpen(false)}
+          title="Inquiries"
+          className={`sidebar-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${active('/contact/inbox')}`}
+        >
+          <Inbox size={18} className="shrink-0" />
+          <span className={labelClass}>Inquiries</span>
+        </Link>}
         <Link
           to="/doctors"
           onClick={() => setMobileOpen(false)}

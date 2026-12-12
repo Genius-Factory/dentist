@@ -70,7 +70,7 @@ app.use(morgan((tokens, req, res) => {
   const level = status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info';
   logger[level]('http request', {
     method: tokens.method(req, res),
-    url: tokens.url(req, res),
+    url: req.path.startsWith('/api/contact') ? req.path : tokens.url(req, res),
     status,
     contentLength: tokens.res(req, res, 'content-length') || '',
     responseTimeMs: Number(tokens['response-time'](req, res) || 0),

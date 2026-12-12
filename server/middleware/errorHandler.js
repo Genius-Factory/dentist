@@ -42,7 +42,7 @@ function errorHandler(error, req, res, next) {
   logger[level](error.message || 'Request failed', {
     requestId: req.id,
     method: req.method,
-    path: req.originalUrl,
+    path: req.originalUrl?.startsWith('/api/contact') ? req.originalUrl.split('?')[0] : req.originalUrl,
     status,
     error,
   });

@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "migrate:contact": "node db/migrate-contact.js",
+    "test:contact": "node --test tests/contact.test.js tests/contact-inbox.test.js",
     "migrate:billing": "node db/migrate-billing.js",
     "migrate:doctors": "node db/migrate-doctors.js",
     "seed:test-doctor": "node db/seed-test-doctor.js",
