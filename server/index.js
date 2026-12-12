@@ -91,6 +91,7 @@ app.get('/healthz', healthHandler);
 app.get('/healthz/healthz', healthHandler);
 
 // Users/admin routes (protected via Clerk in the router)
+app.use('/api/contact', require('./routes/contact').createContactRouter(require('./db'), require('./middleware/auth')));
 app.use('/api/logs', require('./routes/logs'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/records', require('./routes/records'));
