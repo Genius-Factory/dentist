@@ -70,3 +70,8 @@ export const getBilling = (getToken, id) => request(getToken, `/api/billing/appo
 export const confirmCharge = (getToken, id, body) => request(getToken, `/api/billing/appointments/${encodeURIComponent(id)}/charge`, { method: 'POST', body: JSON.stringify({ ...body, timezoneOffset: new Date().getTimezoneOffset() }) })
 export const recordPayment = (getToken, id, body) => request(getToken, `/api/billing/appointments/${encodeURIComponent(id)}/payments`, { method: 'POST', body: JSON.stringify({ timezoneOffset: new Date().getTimezoneOffset(), ...body }) })
 export const voidPayment = (getToken, id, paymentId, reason) => request(getToken, `/api/billing/appointments/${encodeURIComponent(id)}/payments/${paymentId}/void`, { method: 'POST', body: JSON.stringify({ reason }) })
+
+export const getPublicClinic = () => request(async () => null, '/api/contact/clinic')
+export const sendContactMessage = (body) => request(async () => null, '/api/contact', { method: 'POST', body: JSON.stringify(body) })
+export const getEnquiries = (getToken) => request(getToken, '/api/contact')
+export const updateEnquiry = (getToken, id, status) => request(getToken, `/api/contact/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) })

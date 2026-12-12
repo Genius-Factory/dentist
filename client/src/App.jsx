@@ -14,6 +14,8 @@ import AdminDashboardPage from './pages/AdminDashboardPage'
 import ServicesPage from './pages/ServicesPage'
 import AboutPage from './pages/AboutPage'
 import DoctorsPage from './pages/DoctorsPage'
+import ContactPage from './pages/ContactPage'
+import ContactInboxPage from './pages/ContactInboxPage'
 
 function Footer() {
   return (
@@ -48,6 +50,8 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact/inbox" element={<ContactInboxPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/sign-in" element={<SignInPage />} />
             <Route path="/sign-up" element={<SignUpPage />} />
             <Route path="/reservation" element={<ReservationPage />} />
