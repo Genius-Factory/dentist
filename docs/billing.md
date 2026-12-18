@@ -1,6 +1,6 @@
 # Revenue and payments
 
-Before starting a server with this feature, run `npm run migrate:billing` from `server/` using that environment's `DATABASE_URL`. The migration is additive, transactional, and safe to repeat. New installations also receive the billing tables through `npm run init-db`. Existing appointments are not automatically billed.
+Before starting a server with this feature, run `npm run migrate` from `server/` using that environment's `DATABASE_URL`. The migration is additive, transactional, and safe to repeat. Existing appointments are not automatically billed.
 
 Admins, superadmins, and secretaries can open **Manage Payment** from active or archived appointment listings. Confirm the USD charge and issue date first. The catalog price is a suggestion; confirmation freezes the amount and service name. A missing catalog service requires manual entry. Confirmed charges cannot be edited. Record partial payments with their actual received dates; payments cannot precede the charge date or exceed its remaining balance. Void incorrect payments with a reason and record a replacement. Voids retain staff, timestamp, and reason. Appointments with billing history cannot be deleted.
 

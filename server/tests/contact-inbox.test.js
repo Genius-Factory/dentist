@@ -31,7 +31,7 @@ test('inbox protects reads and writes, rejects invalid input before data access'
   for (const body of [{}, { archived: 'true' }, { favorite: 1 }, { status: 'deleted' }, { name: 'overwritten' }, { id: 'other', status: 'new' }]) assert.equal((await call('/one', { method: 'PATCH', body })).status, 400);
   assert.equal(queries.length, 0);
   for (const filter of ['page=1.5', 'limit=101', 'sort=DROP', 'tab=missing', 'favorite=1']) assert.equal((await call(`/?${filter}`)).status, 400);
-  assert.ok(queries.every(sql => sql.startsWith('CREATE TABLE')));
+  assert.equal(queries.length, 0);
 });
 
 // Uses a session-local legacy table inside a rolled-back transaction. The search
@@ -49,6 +49,7 @@ test('PostgreSQL: legacy records, persistent actions, filters, counts and paging
     ('old','Alice Old','alice@example.com','I need dental cleaning.','handled','2026-01-01'),
     ('new','Jad Makke','jad@example.com','Question about implants and 100% coverage.','new','2026-12-12'),
     ('mid','Bob Smith','bob@example.com','A general message for the clinic.','new','2026-06-01')`);
+  await client.query(require('fs').readFileSync(require('path').join(__dirname, '../db/contact-inbox.sql'), 'utf8'));
   const call = await serve(client, t);
   let result = await call();
   assert.equal(result.status, 200); assert.equal(result.cache, 'no-store');

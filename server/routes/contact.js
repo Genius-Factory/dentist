@@ -1,11 +1,7 @@
 const express = require('express');
 const { randomUUID } = require('crypto');
-const inboxUpgrade = require('fs').readFileSync(require('path').join(__dirname, '../db/contact-inbox.sql'), 'utf8');
-const schema = `CREATE TABLE IF NOT EXISTS contact_enquiries (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', service TEXT NOT NULL DEFAULT '', message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
 function createContactRouter(db, { authenticate, requireRole }) {
   const router = express.Router();
-  let ready;
-  const ensure = () => ready || (ready = db.query(`${schema};\n${inboxUpgrade}`).catch(error => { ready = null; throw error; }));
   const attempts = new Map();
   router.get('/clinic', async (req, res) => {
     const result = await db.query('SELECT working_days, opening_time, closing_time FROM clinic_settings WHERE id = 1');
@@ -23,7 +19,6 @@ function createContactRouter(db, { authenticate, requireRole }) {
     const data = Object.fromEntries(fields.map(field => [field, typeof req.body[field] === 'string' ? req.body[field].trim() : '']));
     if (req.body.website) return res.status(400).json({ error: 'Unable to submit this enquiry.' });
     if (data.name.length < 2 || data.name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.email.length > 254 || data.phone.length > 40 || data.service.length > 160 || data.message.length < 10 || data.message.length > 4000) return res.status(400).json({ error: 'Enter your name, a valid email, and a message between 10 and 4,000 characters.' });
-    await ensure();
     const id = randomUUID();
     await db.query('INSERT INTO contact_enquiries (id, name, email, phone, service, message) VALUES ($1,$2,$3,$4,$5,$6)', [id, ...fields.map(field => data[field])]);
     // The saved enquiry is authoritative; notification failure must not lose it.
@@ -43,13 +38,11 @@ function createContactRouter(db, { authenticate, requireRole }) {
     res.status(201).json({ id });
   });
   router.get('/unread-count', authenticate, requireRole('admin', 'superadmin', 'secretary'), async (req, res) => {
-    await ensure();
     res.set('Cache-Control', 'no-store');
     const result = await db.query("SELECT count(*)::int AS unread FROM contact_enquiries WHERE status = 'new' AND NOT archived");
     res.json(result.rows[0]);
   });
   router.get('/', authenticate, requireRole('admin', 'superadmin', 'secretary'), async (req, res) => {
-    await ensure();
     res.set('Cache-Control', 'no-store');
     const tab = req.query.tab || 'all';
     const sort = req.query.sort || 'newest';
@@ -86,7 +79,6 @@ function createContactRouter(db, { authenticate, requireRole }) {
     const fields = ['name', 'email', 'phone', 'subject', 'message'];
     const data = Object.fromEntries(fields.map(key => [key, typeof req.body[key] === 'string' ? req.body[key].trim() : '']));
     if (data.name.length < 2 || data.name.length > 120 || data.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.phone.length > 40 || data.subject.length > 160 || data.message.length < 10 || data.message.length > 4000) return res.status(400).json({ error: 'Enter a name, valid email, and a message between 10 and 4,000 characters.' });
-    await ensure();
     const result = await db.query("INSERT INTO contact_enquiries (id, name, email, phone, subject, message, source) VALUES ($1,$2,$3,$4,$5,$6,'Manual Entry') RETURNING *", [randomUUID(), ...fields.map(key => data[key])]);
     res.set('Cache-Control', 'no-store');
     res.status(201).json(result.rows[0]);
@@ -96,7 +88,6 @@ function createContactRouter(db, { authenticate, requireRole }) {
     const allowed = ['status', 'archived', 'favorite'];
     if (!Object.keys(body).length || Object.keys(body).some(key => !allowed.includes(key)) || ('status' in body && !['new', 'handled', 'read'].includes(body.status)) || ['archived', 'favorite'].some(key => key in body && typeof body[key] !== 'boolean')) return res.status(400).json({ error: 'Invalid inquiry update.' });
     if (!req.params.id || req.params.id.length > 200) return res.status(400).json({ error: 'Invalid inquiry ID.' });
-    await ensure();
     const values = [], sets = [];
     for (const key of allowed) if (key in body) { values.push(key === 'status' && body[key] === 'read' ? 'handled' : body[key]); sets.push(`${key}=$${values.length}`); }
     values.push(req.params.id);
