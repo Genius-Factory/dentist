@@ -1,4 +1,8 @@
 require('dotenv').config();
+if (process.env.NODE_ENV !== 'development' || process.env.RAILWAY_ENVIRONMENT || process.env.VERCEL_ENV === 'production') {
+  console.error('Test doctor seed requires an explicit local development environment.');
+  process.exit(1);
+}
 const { Pool } = require('pg');
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
 async function main() {
@@ -16,4 +20,4 @@ async function main() {
   } catch (error) { await client.query('ROLLBACK'); throw error; }
   finally { client.release(); await pool.end(); }
 }
-main().catch(error => { console.error('Test doctor seed failed:', error.message); process.exitCode=1; });
+main().catch(() => { console.error('Test doctor seed failed.'); process.exitCode=1; });

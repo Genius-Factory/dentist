@@ -26,7 +26,7 @@ There are no implemented treatment-plan, invoice, payment, AI-summary, live dent
 
 ## Doctors management
 
-Run `npm --prefix server run migrate:doctors` after the existing schema is installed. The migration adds doctors, specialties, clinic assignments, weekly availability, time off, and an optional `appointments.doctor_id` reference. License uniqueness is enforced per `license_jurisdiction`; deployments should use a jurisdiction value that matches their licensing authority. The migration seeds a default Main Clinic for the existing single-clinic installation.
+Run `npm --prefix server run migrate` with DATABASE_URL exported. The migration adds doctors, specialties, clinic assignments, weekly availability, time off, and an optional `appointments.doctor_id` reference. License uniqueness is enforced per `license_jurisdiction`; deployments should use a jurisdiction value that matches their licensing authority. The migration seeds a default Main Clinic for the existing single-clinic installation.
 
 All endpoints require Clerk authentication. Directory and appointment reads are available to admins, superadmins, and secretaries. Doctor writes and schedule changes are restricted to admins and superadmins.
 
@@ -127,8 +127,8 @@ server/
   routes/logs.js              Public browser log ingestion
   lib/roles.js                Role normalization and hierarchy
   lib/logger.js               Structured logging and key redaction
-  db/schema.sql              Schema and compatibility updates
-  db/init-db.js               Statement-by-statement schema initializer
+  db/migrations/             Versioned SQL
+  db/migrate.js              Transactional migration runner
   db/index.js                 PostgreSQL connection pool
   scripts/logs-to-html.js     Existing HTML log generator
   tests/test-error-handler.js Error middleware checks
@@ -181,16 +181,7 @@ Set the API URL to the server origin, without an `/api` suffix or trailing slash
 
 ### Initialize PostgreSQL
 
-The database must already exist. Both the runtime pool and initializer explicitly enable SSL with certificate verification disabled. A local PostgreSQL server without SSL will fail with these settings; configure an SSL-capable database or deliberately adjust both pool configurations for your local environment. There is no `DB_SSL` environment switch.
-
-```powershell
-cd server
-npm run init-db
-```
-
-Read every initializer warning. It runs statements individually and continues after statement failures, so a successful process exit does not prove that every schema change succeeded. Verify that `users`, `patient_profiles`, and `appointments` exist and that the required columns match `server/db/schema.sql`. An alternative is to apply that SQL using your database administration tool.
-
-No demo seed script is included. Create disposable users through Clerk and sample profiles/appointments through the UI when you need development data. The schema file contains an old library-system comment; its actual tables are for the current dental application.
+Create the database and export DATABASE_URL in your shell. From server/ run `npm run migrate:validate`, then `npm run migrate`. The runner uses the connection string SSL settings. The runtime pool still requires SSL. See the [migration runbook](migrations.md) for the first production deployment and recovery.
 
 ### Start the application
 
@@ -232,7 +223,7 @@ Sign in with that user and make a protected application request to synchronize t
 
 | Variable | Location | Behavior |
 | --- | --- | --- |
-| DATABASE_URL | Server | PostgreSQL connection string used by the pool and initializer |
+| DATABASE_URL | Server | PostgreSQL connection string used by the pool and migration runner |
 | CLERK_SECRET_KEY | Server SDK | Clerk backend credential |
 | CLERK_PUBLISHABLE_KEY | Server SDK | Matching Clerk application publishable key |
 | PORT | Server | HTTP port; defaults to 4000 |
@@ -472,7 +463,7 @@ Foreign-key and not-null violations are not explicitly mapped to a client error,
 
 ## Database reference
 
-The schema uses string primary keys. Users use Clerk IDs; the client generates profile and appointment UUID strings. There is no ORM, migration-history table, soft-delete layer, or database row-level ownership policy in the supplied SQL.
+The schema uses string primary keys. Users use Clerk IDs; the client generates profile and appointment UUID strings. The schema_migrations table tracks applied SQL. There is no ORM, soft-delete layer, or database row-level ownership policy in the supplied SQL.
 
 ```text
 users.id --< patient_profiles.user_id  (delete user: cascade)
@@ -480,7 +471,7 @@ users.id --< appointments.user_id      (delete user: cascade)
 patient_profiles.id --< appointments.profile_id (delete profile: set null)
 services.id --< service_dentists.service_id (delete service: cascade)
 users.id --< service_dentists.dentist_id (delete user: cascade)
-services.id --< appointments.service_id (delete service: set null)
+services.id --< appointments.service_id (delete service: restrict)
 users.id --< appointments.dentist_id (delete user: set null)
 ```
 
@@ -552,7 +543,7 @@ Indexes cover user_id, profile_id, service_id, and dentist_id. There is no uniqu
 
 The edit deadline is an absolute instant stored in TIMESTAMPTZ. The schema includes a conversion of older editable_until timestamps using UTC. Other timestamp columns do not carry a timezone. Appointment date and time have no clinic timezone column; the browser and server interpret their combined value in their respective local timezones. Use consistent environments and verify cross-timezone behavior when deploying.
 
-The schema's compatibility statements add username/photo columns, create indexes, normalize librarian roles, and convert the edit deadline. They run each time the initializer runs. Review them against the existing schema and session timezone before reapplying to a populated database; this is not a versioned migration runner. Back up data before operational schema changes.
+The first migration checks the schema, adds compatible missing objects and stops on drift. Review legacy roles and timezone assumptions separately before any data correction.
 
 ## Logging and troubleshooting
 
@@ -661,7 +652,7 @@ This section records behavior visible in the repository so maintainers can disti
 | User management | Clerk username, metadata, and DB changes can partially succeed; deleting a DB user does not revoke Clerk access |
 | Dashboard content | Some operational indicators are static; some status labels simplify actual states |
 | Scale and freshness | Lists load complete collections including base64 photos; there is no pagination, live update channel, or server search |
-| Schema operations | Initializer continues after errors and has no version history or all-or-nothing migration transaction |
+| Schema operations | Apply versioned migrations before deployment and review legacy schema mismatches |
 | Tests | Existing automated coverage is limited to error middleware; workflow checks require configured services |
 
 ## Documentation maintenance
@@ -685,10 +676,10 @@ The dashboard extends the existing `contact_enquiries` table. Existing `new` rec
 Run the additive migration from the server directory before deployment:
 
 ```powershell
-npm run migrate:contact
+npm run migrate
 ```
 
-The migration requires PostgreSQL 12+ and permission to enable the trusted `pg_trgm` extension. It adds archive/favorite flags, subject/source fields, and indexes, including a GIN index for substring search across sender name, email, message, and subject. The existing runtime table initialization also applies the additive column upgrade; the deployment migration creates the search index. Neither path rewrites or deletes existing records.
+The migration requires PostgreSQL 14+ and permission to enable the trusted `pg_trgm` extension. It adds archive/favorite flags, subject/source fields, and indexes, including a GIN index for substring search across sender name, email, message, and subject. Contact requests require the migration to have completed.
 
 The summary cards count **all stored records**, including archives. The All, Read, and Unread tabs count **nonarchived** records; Archived counts archived records. Tab counts follow the current search, favorite, and source filters, while the summary cards remain global. Search is debounced; filtering, sorting, bounded pagination (20 per page, API maximum 100), and counts run on the server. Counts and items come from one database statement. Equal timestamps use the inquiry ID as a stable ordering tie breaker.
 

@@ -34,7 +34,9 @@ Follow the handbook's environment, PostgreSQL, and Clerk setup instructions firs
 npm install
 npm --prefix server install
 npm --prefix client install
-npm --prefix server run migrate:billing
+npm run migrate:validate
+# Export DATABASE_URL for the development database first.
+npm run migrate
 ```
 
 Start both the server and client with one command from the repository root:
@@ -47,4 +49,4 @@ Press `Ctrl+C` to stop both processes.
 
 The frontend normally runs at `http://localhost:5173`; the backend defaults to `http://localhost:4000`.
 
-The billing migration is additive and safe to repeat on existing databases. See [revenue and payment tracking](docs/billing.md) for staff workflows, reporting definitions, API details, and integration tests.
+Read the [database migration runbook](docs/migrations.md) before the first production rollout. See [revenue and payment tracking](docs/billing.md) for staff workflows, reporting definitions, API details, and integration tests.

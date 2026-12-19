@@ -2,7 +2,10 @@
   "name": "dentist",
   "private": true,
   "scripts": {
-    "local": "concurrently --kill-others --names server,client \"npm --prefix server run dev\" \"npm --prefix client run dev\""
+    "local": "concurrently --kill-others --names server,client \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "migrate": "node server/db/migrate.js",
+    "migrate:status": "node server/db/migrate.js status",
+    "migrate:validate": "node server/db/migrate.js validate"
   },
   "devDependencies": {
     "concurrently": "^9.2.5"
