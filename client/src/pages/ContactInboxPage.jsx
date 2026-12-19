@@ -5,6 +5,7 @@ import { Navigate } from 'react-router-dom'
 import { Archive, ArchiveRestore, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, FileText, Filter, Inbox, Mail, MailOpen, MoreVertical, Phone, Plus, Reply, Search, Star, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createEnquiry, getEnquiries, updateEnquiry } from '../lib/recordsApi'
+import { useLocale } from '../contexts/LocaleContext'
 import './ContactInboxPage.css'
 
 const tabs = [['all', 'All Inquiries', Inbox], ['unread', 'Unread', Bell], ['read', 'Read', Check], ['archived', 'Archived', Archive]]
@@ -23,6 +24,7 @@ export default function ContactInboxPage() {
 
 function InquiryDashboard() {
   const { getToken } = useAuth()
+  const { t } = useLocale()
   const [data, setData] = useState(initialData)
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState({ search: '', tab: 'all', sort: 'newest', page: 1, favorite: 'false', source: '' })
@@ -72,7 +74,7 @@ function InquiryDashboard() {
   return <section className="inquiries-dashboard" aria-labelledby="inquiries-title">
     <header className="inquiries-header">
       <div className="inquiries-heading"><span className="inquiries-header-icon"><Mail size={32} /></span><div><h1 id="inquiries-title">Message Inquiries</h1><p>Contact inquiries from your website, including contact form submissions and direct emails.</p></div></div>
-      <div className="inquiries-tools"><label className="inquiries-search"><Search size={21} /><input aria-label="Search inquiries" placeholder="Search inquiries..." value={search} maxLength={200} onChange={e => setSearch(e.target.value)} /></label><button className={`inquiries-icon-button ${filtersOpen || query.favorite === 'true' || query.source ? 'is-active' : ''}`} aria-label="Filter inquiries" aria-expanded={filtersOpen} aria-controls="inquiry-filters" onClick={() => setFiltersOpen(open => !open)}><Filter size={23} /></button><button className="inquiries-primary" onClick={() => setAdding(true)}><Plus size={20} /> Add Inquiry</button></div>
+      <div className="inquiries-tools"><label className="inquiries-search"><Search size={21} /><input aria-label={t('Search inquiries')} placeholder={t('Search inquiries...')} value={search} maxLength={200} onChange={e => setSearch(e.target.value)} /></label><button className={`inquiries-icon-button ${filtersOpen || query.favorite === 'true' || query.source ? 'is-active' : ''}`} aria-label="Filter inquiries" aria-expanded={filtersOpen} aria-controls="inquiry-filters" onClick={() => setFiltersOpen(open => !open)}><Filter size={23} /></button><button className="inquiries-primary" onClick={() => setAdding(true)}><Plus size={20} /> Add Inquiry</button></div>
     </header>
     {filtersOpen && <div className="inquiries-filters" id="inquiry-filters"><label><input type="checkbox" checked={query.favorite === 'true'} onChange={e => filter({ favorite: String(e.target.checked) })} /> Favorites only</label><label>Source <select value={query.source} onChange={e => filter({ source: e.target.value })}><option value="">All sources</option>{data.sources.map(source => <option key={source}>{source}</option>)}</select></label><button onClick={() => { setSearch(''); filter({ search: '', favorite: 'false', source: '' }) }}>Clear filters</button></div>}
     <div className="inquiries-stats" aria-label="Inquiry statistics">

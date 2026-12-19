@@ -16,6 +16,7 @@ import AboutPage from './pages/AboutPage'
 import DoctorsPage from './pages/DoctorsPage'
 import ContactPage from './pages/ContactPage'
 import ContactInboxPage from './pages/ContactInboxPage'
+import { LocaleProvider } from './contexts/LocaleContext'
 
 function Footer() {
   return (
@@ -34,8 +35,8 @@ export default function App() {
   const isAdminDashboard = location.pathname === '/admin/dashboard'
 
   return (
-    <div
-      className="app-shell min-h-screen flex flex-col pt-16 md:pl-20 md:pt-0"
+    <LocaleProvider><div
+      className="app-shell min-h-screen flex flex-col pt-16 lg:pl-20 lg:pt-0"
       style={{
         background:
           'radial-gradient(circle at 8% 18%, rgba(125,211,252,0.18), transparent 22%), radial-gradient(circle at 92% 50%, rgba(59,130,246,0.10), transparent 28%), linear-gradient(180deg, #fbfdff 0%, #f7fbff 46%, #ffffff 100%)',
@@ -72,6 +73,6 @@ export default function App() {
         </div>
       </main>
       <Footer />
-    </div>
+    </div></LocaleProvider>
   )
 }
