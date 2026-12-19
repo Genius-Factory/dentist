@@ -58,7 +58,7 @@ export default function PatientsPage() {
   if (!isStaff) return <Navigate to="/" replace />
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-cyan-700">{isStaff ? 'Patient Directory' : 'My Profiles'}</p>

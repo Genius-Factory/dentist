@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import Navbar from './components/Navbar'
 import HomePage from './pages/HomePage'
@@ -16,6 +16,7 @@ import AboutPage from './pages/AboutPage'
 import DoctorsPage from './pages/DoctorsPage'
 import ContactPage from './pages/ContactPage'
 import ContactInboxPage from './pages/ContactInboxPage'
+import { LocaleProvider } from './contexts/LocaleContext'
 
 function Footer() {
   return (
@@ -24,18 +25,15 @@ function Footer() {
       <span className="inline-block text-red-500 animate-pulse">heart</span>
       {' '}by{' '}
       <span className="font-semibold text-gray-500">Genius Factory</span>
-      {' '}(c) 2026
+      {' '}© 2026
     </footer>
   )
 }
 
 export default function App() {
-  const location = useLocation()
-  const isAdminDashboard = location.pathname === '/admin/dashboard'
-
   return (
-    <div
-      className="app-shell min-h-screen flex flex-col pt-16 md:pl-20 md:pt-0"
+    <LocaleProvider><div
+      className="app-shell min-h-screen flex flex-col pt-16 lg:ps-20 lg:pt-0"
       style={{
         background:
           'radial-gradient(circle at 8% 18%, rgba(125,211,252,0.18), transparent 22%), radial-gradient(circle at 92% 50%, rgba(59,130,246,0.10), transparent 28%), linear-gradient(180deg, #fbfdff 0%, #f7fbff 46%, #ffffff 100%)',
@@ -43,7 +41,7 @@ export default function App() {
     >
       <Toaster position="top-right" />
       <Navbar />
-      <main className={isAdminDashboard ? 'relative w-full flex-1' : 'relative mx-auto w-full max-w-7xl flex-1 px-[2px] py-1 sm:px-4 sm:py-6'}>
+      <main className="relative w-full min-w-0 flex-1">
         <div className="relative z-10">
           <Routes>
             {/* Public - visible to everyone */}
@@ -72,6 +70,6 @@ export default function App() {
         </div>
       </main>
       <Footer />
-    </div>
+    </div></LocaleProvider>
   )
 }
