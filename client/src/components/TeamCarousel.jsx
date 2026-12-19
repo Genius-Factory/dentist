@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { useLocale } from '../contexts/LocaleContext'
 
 function TeamCard({ doctor }) {
+  const { language, t } = useLocale()
+  const services = doctor.services.map(t).join(language === 'ar' ? '، ' : ', ')
   const [failedPhoto, setFailedPhoto] = useState(false)
   const initials = doctor.name.replace(/^Dr\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase()
   return <article className="team-slide-card" aria-label={`${doctor.name} profile`}>
@@ -16,7 +19,7 @@ function TeamCard({ doctor }) {
       <h3>{doctor.name}</h3>
       <p className="team-slide-specialty">{doctor.specialty || 'Dentist'}</p>
       <p className="team-slide-experience">{doctor.yearsOfExperience === 0 ? 'Trainee' : doctor.yearsOfExperience > 0 ? `${doctor.yearsOfExperience} ${doctor.yearsOfExperience === 1 ? 'year' : 'years'} of experience` : 'Meet your care team'}</p>
-      <p className="team-slide-services" title={doctor.services.join(', ')}>{doctor.services.join(', ')}</p>
+      <p className="team-slide-services" title={services}>{services}</p>
       {doctor.bio && <details className="team-slide-bio"><summary>Read biography</summary><p>{doctor.bio}</p></details>}
       <div className="team-slide-footer">{doctor.services.length > 0 && <Link to={`/reservation?dentistId=${encodeURIComponent(doctor.id)}`}>Book appointment <ArrowRight size={15}/></Link>}</div>
     </div>

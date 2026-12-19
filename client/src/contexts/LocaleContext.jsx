@@ -71,7 +71,7 @@ const translations = {
     'Preventive care & cleanings': 'الرعاية الوقائية والتنظيف', 'A brighter, more confident you': 'ابتسامة أكثر إشراقًا وثقة', 'Repair, restore, renew': 'إصلاح وترميم وتجديد', 'Quality care for all ages': 'رعاية مميزة لجميع الأعمار',
     'Sign in to view appointments': 'سجّل الدخول لعرض المواعيد', 'Your booked appointments are connected to your account.': 'مواعيدك المحجوزة مرتبطة بحسابك.', 'YOUR CARE': 'رعايتك', 'YOUR CLINIC': 'عيادتك',
     'Archives': 'الأرشيف', 'Service:': 'الخدمة:', 'Dentist:': 'طبيب الأسنان:', 'Price:': 'السعر:', 'Patient': 'المريض', 'Cancel': 'إلغاء', 'Continue': 'متابعة', 'Back': 'رجوع', 'Save': 'حفظ', 'Submit': 'إرسال', 'Search': 'بحث', 'Loading…': 'جارٍ التحميل…', 'Loading...': 'جارٍ التحميل…', 'Retry': 'إعادة المحاولة', 'Refresh': 'تحديث', 'Edit': 'تعديل', 'Delete': 'حذف', 'Close': 'إغلاق', 'Add': 'إضافة', 'Update': 'تحديث', 'Save changes': 'حفظ التغييرات', 'No results found': 'لم يتم العثور على نتائج', 'No services found': 'لم يتم العثور على خدمات', 'Select': 'اختيار', 'Choose a service': 'اختر خدمة', 'Choose a dentist': 'اختر طبيب أسنان', 'Date': 'التاريخ', 'Time': 'الوقت', 'Name': 'الاسم', 'Email': 'البريد الإلكتروني', 'Phone': 'الهاتف', 'Address': 'العنوان', 'Status': 'الحالة', 'Pending': 'قيد الانتظار', 'Approved': 'موافق عليه', 'Declined': 'مرفوض', 'Archived': 'مؤرشف', 'Overview': 'نظرة عامة', 'All': 'الكل', 'All statuses': 'جميع الحالات', 'Newest first': 'الأحدث أولاً', 'Oldest first': 'الأقدم أولاً', 'Reset filters': 'إعادة ضبط عوامل التصفية', 'From date': 'من تاريخ', 'To date': 'إلى تاريخ', 'Sort by date': 'الترتيب حسب التاريخ', 'Payment status': 'حالة الدفع', 'Approval status': 'حالة الموافقة', 'Paid': 'مدفوع', 'Unpaid': 'غير مدفوع', 'Partially paid': 'مدفوع جزئيًا',
-    'Book an appointment': 'احجز موعدًا', 'Confirm appointment': 'تأكيد الموعد', 'Confirm booking': 'تأكيد الحجز', 'Reason for visit': 'سبب الزيارة', 'Emergency level': 'مستوى الطوارئ', 'Not specified': 'غير محدد', 'Date of birth': 'تاريخ الميلاد', 'Guardian': 'ولي الأمر', 'Time & duration': 'الوقت والمدة', 'Working hours': 'ساعات العمل', 'Contact information': 'معلومات الاتصال', 'Call us': 'اتصل بنا', 'Email us': 'راسلنا', 'Visit our clinic': 'زر عيادتنا', 'We’re here to help': 'نحن هنا لمساعدتك', 'Let’s talk about': 'لنتحدث عن', 'your': 'ـك', 'dental care': 'رعاية الأسنان', 'Book your appointment': 'احجز موعدك', 'Send an enquiry': 'أرسل استفسارًا', 'Call the clinic': 'اتصل بالعيادة', 'Use our contact form': 'استخدم نموذج التواصل',
+    'Book an appointment': 'احجز موعدًا', 'Confirm appointment': 'تأكيد الموعد', 'Confirm booking': 'تأكيد الحجز', 'Reason for visit': 'سبب الزيارة', 'Emergency level': 'مستوى الطوارئ', 'Not specified': 'غير محدد', 'Date of birth': 'تاريخ الميلاد', 'Guardian': 'ولي الأمر', 'Time & duration': 'الوقت والمدة', 'Working hours': 'ساعات العمل', 'Contact information': 'معلومات الاتصال', 'Call us': 'اتصل بنا', 'Email us': 'راسلنا', 'Visit our clinic': 'زر عيادتنا', 'We’re here to help': 'نحن هنا لمساعدتك', 'Let’s talk about': 'لنتحدث عن', 'dental care': 'رعاية الأسنان', 'Book your appointment': 'احجز موعدك', 'Send an enquiry': 'أرسل استفسارًا', 'Call the clinic': 'اتصل بالعيادة', 'Use our contact form': 'استخدم نموذج التواصل',
     'View contact enquiries': 'عرض استفسارات التواصل', 'Friendly people.': 'فريق ودود.', 'Real support.': 'دعم حقيقي.', 'Brighter smiles.': 'ابتسامات أكثر إشراقًا.', 'Replies during clinic hours': 'الرد خلال ساعات العمل', 'Confirm your visit before travelling': 'أكد زيارتك قبل التوجه', 'Clinic hours': 'ساعات العيادة', 'Local clinic time': 'التوقيت المحلي للعيادة', 'Every day': 'يوميًا', 'Mon – Fri': 'الاثنين – الجمعة',
     'Staff access only': 'للموظفين فقط', 'Appointment approvals are available to secretary and administrator accounts.': 'اعتماد المواعيد متاح لحسابات السكرتارية والإدارة.', 'No charge confirmed': 'لم يتم تأكيد الدفع', 'remaining': 'متبقٍ', 'charged': 'مدفوع',
     'View and manage the live user records without opening the database directly.': 'اعرض سجلات المستخدمين وأدرها مباشرة دون فتح قاعدة البيانات.', 'Back to home': 'العودة للرئيسية', 'Try again': 'حاول مجددًا', 'Username': 'اسم المستخدم', 'Created': 'تاريخ الإنشاء', 'Actions': 'الإجراءات', 'Edit user': 'تعديل المستخدم', 'Deleting...': 'جارٍ الحذف…',
@@ -224,6 +224,161 @@ Object.assign(translations.ar, {
   'Manage this doctor’s profile and account status.': 'أدر الملف الشخصي وحالة الحساب لهذا الطبيب.', 'Settings are available to administrators only.': 'الإعدادات متاحة للمسؤولين فقط.',
 })
 
+// Match complete public-page labels so short words never replace parts of names or sentences.
+const arabicPageText = {
+  '“A more comfortable dental experience”': '«تجربة أكثر راحة في عيادة الأسنان»',
+
+  'We could not load our services. Please refresh the page to try again.': 'تعذّر تحميل الخدمات. يرجى تحديث الصفحة للمحاولة مجددًا.',
+  'Preventive Care': 'العناية الوقائية',
+  'Restorative': 'ترميم الأسنان',
+  'Cosmetic': 'تجميل الأسنان',
+  'Orthodontics': 'تقويم الأسنان',
+  'Oral Surgery': 'جراحة الفم',
+  'Dental service': 'خدمة علاج الأسنان',
+  'Next service': 'الخدمة التالية',
+  'Previous service': 'الخدمة السابقة',
+  'Dentists for this service': 'أطباء الأسنان الذين يقدمون هذه الخدمة',
+
+  'Read biography': 'اقرأ السيرة الذاتية',
+  'Trainee': 'متدرّب',
+  'Meet your care team': 'تعرّف إلى فريق الرعاية',
+
+  'Cavity clearing': 'علاج تسوّس الأسنان',
+  'Clearing cavities and refilling them with arificial paste': 'إزالة التسوّس وترميم الأسنان بالحشوات.',
+  'An examination of your teeth and gums to check your oral health and discuss any concerns.': 'فحص الأسنان واللثة لتقييم صحة الفم ومناقشة أي مخاوف لديك.',
+  'Discuss your dental concerns with a dentist and explore suitable treatment options.': 'ناقش ما يقلقك بشأن أسنانك مع الطبيب وتعرّف إلى خيارات العلاج المناسبة.',
+  'Professional cleaning to remove plaque and tartar and help maintain healthy teeth and gums.': 'تنظيف احترافي لإزالة الترسبات والجير والحفاظ على صحة الأسنان واللثة.',
+  'Professional teeth whitening to brighten your smile and reduce surface stains.': 'تبييض احترافي للأسنان لإضفاء إشراقة على ابتسامتك وتخفيف التصبغات السطحية.',
+  'Ask our team about this service and the care options available to you.': 'اسأل فريقنا عن هذه الخدمة وخيارات الرعاية المتاحة لك.',
+  'Dentists': 'أطباء الأسنان',
+  'Free': 'مجانًا',
+  'From': 'ابتداءً من',
+  'min': 'دقيقة',
+  '24h': '٢٤ ساعة',
+  'heart': 'حب',
+  'admin': 'مدير',
+  'superadmin': 'مدير النظام',
+  'secretary': 'سكرتير',
+  'patient': 'مريض',
+  'Choose language': 'اختر اللغة',
+  'Toggle menu': 'تبديل القائمة',
+
+  'Contact the clinic | Dentist': 'تواصل معنا | عيادة الأسنان',
+  'your dental care': 'العناية بأسنانك',
+  'Whether you’re ready to book, have a question, or just want some advice — our friendly team is here to help. We’re committed to making your dental experience simple, comfortable, and stress-free.': 'سواء أردت حجز موعد أو طرح سؤال أو طلب نصيحة، فريقنا هنا لمساعدتك. نحرص على أن تكون زيارتك لعيادة الأسنان سهلة ومريحة وخالية من التوتر.',
+  'Dental professional caring for a patient': 'طبيبة أسنان تعتني بمريضة',
+  'Get in touch': 'تواصل معنا',
+  'Send us a message': 'أرسل لنا رسالة',
+  'Send a general enquiry. To request an appointment, use Book an appointment. For urgent concerns, call the clinic.': 'أرسل استفسارًا عامًا هنا. لطلب موعد، اختر «احجز موعدًا». للحالات العاجلة، اتصل بالعيادة.',
+  'Your message is ready. We’ll be in touch soon.': 'تم إرسال رسالتك. سنتواصل معك قريبًا.',
+  'Phone number': 'رقم الهاتف',
+  'Service interest': 'الخدمة المطلوبة',
+  'Other': 'أخرى',
+  'Website': 'الموقع الإلكتروني',
+  'We store your enquiry so clinic staff can respond. Please avoid sending medical records.': 'نحتفظ باستفسارك ليتمكن فريق العيادة من الرد عليك. يرجى عدم إرسال سجلات طبية.',
+  'Our clinic': 'عيادتنا',
+  'Visit us at our clinic': 'تفضّل بزيارة عيادتنا',
+  'We’d love to welcome you in person. Contact us for directions and any access requirements before your visit.': 'يسعدنا استقبالك في العيادة. تواصل معنا قبل زيارتك لمعرفة الطريق ومناقشة أي احتياجات لتسهيل الوصول.',
+  'Family Clinic, Saida': 'عيادة العائلة، صيدا',
+  'Saida, Lebanon. Contact our team to confirm the entrance, parking, and accessibility arrangements.': 'صيدا، لبنان. تواصل مع فريقنا للتأكد من موقع المدخل ومواقف السيارات وتجهيزات تسهيل الوصول.',
+  'Find on Google Maps': 'عرض الموقع على خرائط جوجل',
+  'Open Google Maps': 'فتح خرائط جوجل',
+  'Find us on Google Maps': 'موقعنا على خرائط جوجل',
+  'Google Maps': 'خرائط جوجل',
+  'Opening hours': 'أوقات الدوام',
+  'Closed': 'مغلق',
+  'Clinic schedule unavailable': 'جدول الدوام غير متاح',
+  'Quick answers': 'إجابات سريعة',
+  'Frequently asked questions': 'الأسئلة الشائعة',
+  'Find answers to common questions, or get in touch with our team for more help.': 'اطّلع على إجابات الأسئلة الشائعة أو تواصل مع فريقنا لمزيد من المساعدة.',
+  'Still have questions?': 'هل لديك أسئلة أخرى؟',
+  'Our friendly team is here to help you with anything you need.': 'فريقنا هنا لمساعدتك في كل ما تحتاج إليه.',
+  'How do I book an appointment?': 'كيف أحجز موعدًا؟',
+  'Use the Book an appointment button to choose a service and request a time. Our team will confirm the details with you.': 'اضغط على «احجز موعدًا» لاختيار الخدمة والوقت المناسب. سيتواصل معك فريقنا لتأكيد التفاصيل.',
+  'Do you accept dental insurance?': 'هل تقبلون التأمين على علاج الأسنان؟',
+  'We work with many dental insurance plans. Contact our team with your provider details and we’ll help you understand your coverage.': 'نتعامل مع العديد من برامج التأمين على علاج الأسنان. زوّدنا ببيانات شركة التأمين لنساعدك في معرفة ما يغطيه تأمينك.',
+  'What should I bring to my first visit?': 'ماذا أحضر معي في زيارتي الأولى؟',
+  'Please bring a photo ID, your insurance information (if applicable), and a list of any medications you take.': 'يرجى إحضار وثيقة هوية تحمل صورتك وبيانات التأمين إن وجدت وقائمة بالأدوية التي تتناولها.',
+  'How can I reschedule my appointment?': 'كيف أغيّر موعدي؟',
+  'Call us or send a message at least 24 hours before your visit, and we’ll find another time that works for you.': 'اتصل بنا أو أرسل رسالة قبل موعدك بـ٢٤ ساعة على الأقل لنحدّد وقتًا آخر يناسبك.',
+  'Call to confirm hours': 'اتصل لتأكيد أوقات الدوام',
+  'Contact us for hours': 'تواصل معنا لمعرفة أوقات الدوام',
+  'Loading hours...': 'جارٍ تحميل أوقات الدوام…',
+  'Contact us for directions': 'تواصل معنا لمعرفة الطريق',
+  'Your full name': 'اسمك الكامل',
+  '+961 phone number': 'رقم الهاتف مع رمز لبنان ‎+961',
+  'How can we help? Please avoid sensitive medical details.': 'كيف يمكننا مساعدتك؟ يرجى تجنّب ذكر تفاصيل طبية حساسة.',
+  'Sending...': 'جارٍ الإرسال…',
+  'Send message': 'إرسال الرسالة',
+  'Need urgent help?': 'هل تحتاج إلى مساعدة عاجلة؟',
+  'Before your visit': 'قبل زيارتك',
+  'For urgent dental enquiries, call during opening hours.': 'للاستفسارات العاجلة المتعلقة بالأسنان، اتصل خلال أوقات الدوام.',
+  'Send a general enquiry to confirm visit details.': 'أرسل استفسارًا عامًا لتأكيد تفاصيل زيارتك.',
+  'Sunday': 'الأحد',
+  'Monday': 'الاثنين',
+  'Tuesday': 'الثلاثاء',
+  'Wednesday': 'الأربعاء',
+  'Thursday': 'الخميس',
+  'Friday': 'الجمعة',
+  'Saturday': 'السبت',
+  'Dental Checkup': 'فحص الأسنان',
+  'Dental Consultation': 'استشارة طب الأسنان',
+  'Teeth Cleaning': 'تنظيف الأسنان',
+  'Teeth Whitening': 'تبييض الأسنان',
+  'General Dentistry': 'طب الأسنان العام',
+  'Cosmetic Dentistry': 'تجميل الأسنان',
+  'Restorative Dentistry': 'ترميم الأسنان',
+  'Family Dentistry': 'طب أسنان العائلة',
+  'every smile.': 'كل ابتسامة.',
+  'Modern technology': 'تقنيات حديثة',
+  'Precise care with a gentler touch.': 'عناية دقيقة بلمسة لطيفة.',
+  'Experienced team': 'فريق ذو خبرة',
+  'Knowledgeable people who listen.': 'مختصون يصغون إليك.',
+  'Personalized plans': 'خطط علاج فردية',
+  'Care shaped around your priorities.': 'رعاية تراعي أولوياتك.',
+  'service': 'خدمة',
+  'across all categories.': 'في جميع الفئات.',
+  'Our dental team': 'فريق أطباء الأسنان',
+  'All doctors': 'جميع الأطباء',
+  'Find your dentist': 'اختر طبيب أسنانك',
+  'Get to know our team and choose the care that feels right for you.': 'تعرّف إلى فريقنا واختر الرعاية التي تناسبك.',
+  'Service': 'الخدمة',
+  'All services': 'جميع الخدمات',
+  'Contact the clinic to discuss care with this dentist.': 'تواصل مع العيادة لمناقشة العلاج مع هذا الطبيب.',
+  'dentist': 'طبيب أسنان',
+  'dentists': 'أطباء أسنان',
+  'Search by name, specialty, or service': 'ابحث بالاسم أو التخصص أو الخدمة',
+  'matching your search': 'يطابق بحثك',
+  'available to explore': 'متاح للاطلاع',
+  'Profile unavailable': 'الملف غير متاح',
+  'No dentists found': 'لم نعثر على أطباء أسنان',
+  'Explore the directory to find another dentist.': 'تصفّح الدليل للعثور على طبيب آخر.',
+  'Try another name or service.': 'جرّب اسمًا أو خدمة أخرى.',
+  'What began as a small local practice is now a place for care that feels considered. We bring together a welcoming team, a modern space, and time to talk through what matters to you.': 'بدأنا بعيادة صغيرة في الحي، واليوم نقدّم لك رعاية تراعي احتياجاتك. يستقبلك فريقنا في عيادة حديثة ويخصّص وقتًا للاستماع إلى ما يهمّك.',
+  'Demo feedback cards, ready to be replaced by approved reviews from your patient platform.': 'آراء تجريبية يمكن استبدالها بتقييمات معتمدة من منصة المرضى.',
+  'Your healthier smile starts here': 'ابتسامتك الصحية تبدأ هنا',
+  'Dentist Care & Smile Clinic': 'عيادة الأسنان',
+  'Demo 1,200+': 'مثال ‎1,200+',
+  'patients cared for': 'مريض تلقّى الرعاية',
+  'Demo 4.9/5': 'مثال ‎4.9/5',
+  'patient feedback': 'تقييم المرضى',
+  'Demo 12 years': 'مثال ١٢ عامًا',
+  'serving our community': 'في خدمة مجتمعنا',
+  '4 care areas': '٤ مجالات للرعاية',
+  'specialized services': 'خدمات متخصصة',
+  'The team explained the plan in a way I could actually understand. I left feeling calm and cared for.': 'شرح لي الفريق الخطة بطريقة واضحة، وغادرت وأنا أشعر بالراحة والاهتمام.',
+  'Demo patient A.': 'مريض تجريبي أ',
+  'Booking was simple, and everyone made the visit feel unhurried from the moment I arrived.': 'كان الحجز سهلًا، ومنذ وصولي منحني الجميع الوقت الكافي دون استعجال.',
+  'Demo patient B.': 'مريض تجريبي ب',
+  'A warm space, kind people, and a thoughtful follow-up. This is the dental care I had hoped to find.': 'مكان مريح وفريق لطيف ومتابعة باهتمام. هذه هي العناية بالأسنان التي تمنيتها.',
+  'Demo patient C.': 'مريض تجريبي ج',
+}
+
+function translate(language, value) {
+  if (language === 'ar' && Object.hasOwn(arabicPageText, value)) return arabicPageText[value]
+  return translations[language]?.[value] || value
+}
+
 // eslint-disable-next-line react/prop-types
 export function LocaleProvider({ children }) {
   const { user, isLoaded } = useUser()
@@ -257,10 +412,21 @@ export function LocaleProvider({ children }) {
   useEffect(() => {
     const dictionary = translations[activeLanguage] || {}
     const reverse = new Map(Object.entries(translations).flatMap(([locale, entries]) => locale === 'en' ? [] : Object.entries(entries).map(([source, translated]) => [translated, source])))
+    for (const [source, translated] of Object.entries(arabicPageText)) {
+      if (!reverse.has(translated)) reverse.set(translated, source)
+    }
     const originals = localizedTextSources.current
     const translateValue = (source) => {
       if (activeLanguage === 'en') return source
-      if (dictionary[source]) return dictionary[source]
+      const exact = translate(activeLanguage, source)
+      if (exact !== source) return exact
+      if (activeLanguage === 'ar' && /^\d+ years? of experience$/.test(source)) {
+        const years = parseInt(source, 10)
+        if (years === 1) return 'سنة واحدة من الخبرة'
+        if (years === 2) return 'سنتان من الخبرة'
+        return years <= 10 ? years + ' سنوات من الخبرة' : years + ' سنة من الخبرة'
+      }
+      if (activeLanguage === 'ar' && ['/', '/about', '/services', '/contact'].includes(location.pathname)) return source
       return Object.entries(dictionary)
         .filter(([key]) => key.length > 3 && source.includes(key))
         .sort(([a], [b]) => b.length - a.length)
@@ -285,8 +451,7 @@ export function LocaleProvider({ children }) {
         node.nodeValue = next
       } else state.translated = current
     }
-    const translateElement = (element) => {
-      if (!(element instanceof Element)) return
+    const translateAttributes = (element) => {
       for (const attribute of ['placeholder', 'aria-label', 'title', 'alt']) {
         const value = element.getAttribute(attribute)
         if (!value) continue
@@ -294,9 +459,16 @@ export function LocaleProvider({ children }) {
         const translated = translateValue(source)
         if (translated !== value) element.setAttribute(attribute, translated)
       }
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    }
+    const translateElement = (element) => {
+      if (!(element instanceof Element)) return
+      translateAttributes(element)
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
       let node
-      while ((node = walker.nextNode())) translateText(node)
+      while ((node = walker.nextNode())) {
+        if (node.nodeType === Node.TEXT_NODE) translateText(node)
+        else translateAttributes(node)
+      }
     }
     translateElement(document.body)
     const observer = new MutationObserver((records) => {
@@ -319,7 +491,7 @@ export function LocaleProvider({ children }) {
       if (user) await user.update({ unsafeMetadata: { ...user.unsafeMetadata, language: code } })
     } catch { /* Keep the local preference if Clerk is temporarily unavailable. */ }
   }, [user])
-  const t = useCallback((value) => translations[activeLanguage]?.[value] || value, [activeLanguage])
+  const t = useCallback((value) => translate(activeLanguage, value), [activeLanguage])
   const value = useMemo(() => ({ language, setLanguage: setLanguagePreference, t }), [language, setLanguagePreference, t])
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
 }

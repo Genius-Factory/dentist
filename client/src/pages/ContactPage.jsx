@@ -18,6 +18,8 @@ import { getPublicClinic, getPublicServices, sendContactMessage } from '../lib/r
 
 import { formatAppointmentTime } from '../lib/appointmentDateTime'
 
+import { useLocale } from '../contexts/LocaleContext'
+
 import './ContactPage.css'
 
 
@@ -51,6 +53,8 @@ ContactIcon.propTypes = { children: PropTypes.node.isRequired }
 
 
 export default function ContactPage() {
+
+  const { language, t } = useLocale()
 
   const { user } = useUser()
 
@@ -92,11 +96,11 @@ export default function ContactPage() {
 
   const openingDays = hours?.workingDays?.length ? hours.workingDays : null
 
-  const daySummary = openingDays?.length === 7 ? 'Every day' : openingDays?.length === 5 && [1, 2, 3, 4, 5].every((day) => openingDays.includes(day)) ? 'Mon – Fri' : openingDays?.map((day) => dayNames[day]).join(', ')
+  const daySummary = openingDays?.length === 7 ? t('Every day') : openingDays?.length === 5 && [1, 2, 3, 4, 5].every((day) => openingDays.includes(day)) ? t('Mon – Fri') : openingDays?.map((day) => t(dayNames[day])).join(language === 'ar' ? '، ' : ', ')
 
-  const openingTime = hours?.openingTime ? formatAppointmentTime(hours.openingTime) : null
+  const openingTime = hours?.openingTime ? formatAppointmentTime(hours.openingTime, language) : null
 
-  const closingTime = hours?.closingTime ? formatAppointmentTime(hours.closingTime) : null
+  const closingTime = hours?.closingTime ? formatAppointmentTime(hours.closingTime, language) : null
 
 
 
@@ -128,11 +132,11 @@ export default function ContactPage() {
 
     const previous = document.title
 
-    document.title = 'Contact the clinic | Dentist'
+    document.title = t('Contact the clinic | Dentist')
 
     return () => { document.title = previous }
 
-  }, [])
+  }, [t])
 
 
 
@@ -148,7 +152,7 @@ export default function ContactPage() {
 
           <p className="contact-eyebrow"><ShieldCheck size={14} /> We’re here to help</p>
 
-          <h1>Let’s talk about<br />your <span>dental care</span></h1>
+          <h1>Let’s talk about<br /><span>your dental care</span></h1>
 
           <p className="contact-lead">Whether you’re ready to book, have a question, or just want some advice — our friendly team is here to help. We’re committed to making your dental experience simple, comfortable, and stress-free.</p>
 
@@ -166,7 +170,7 @@ export default function ContactPage() {
 
       <section className="contact-info" aria-label="Contact information">
 
-        <a className="contact-info-item" href={clinic.phone ? `tel:${clinic.phone.replace(/[^+0-9]/g, '')}` : "#contact-form"}><ContactIcon><Phone size={22} fill="currentColor" /></ContactIcon><span><small>Call us</small><strong>{clinic.phone || 'Send an enquiry'}</strong><em>{daySummary && openingTime && closingTime ? `${daySummary}, ${openingTime} – ${closingTime}` : 'Clinic hours'}</em></span></a>
+        <a className="contact-info-item" href={clinic.phone ? `tel:${clinic.phone.replace(/[^+0-9]/g, '')}` : "#contact-form"}><ContactIcon><Phone size={22} fill="currentColor" /></ContactIcon><span><small>Call us</small><strong>{clinic.phone || 'Send an enquiry'}</strong><em>{daySummary && openingTime && closingTime ? `${daySummary}${language === 'ar' ? '،' : ','} ${openingTime} – ${closingTime}` : 'Clinic hours'}</em></span></a>
 
         <a className="contact-info-item" href={clinic.email ? `mailto:${clinic.email || 'Use our contact form'}` : "#contact-form"}><ContactIcon><Mail size={22} fill="currentColor" /></ContactIcon><span><small>Email us</small><strong>{clinic.email || 'Use our contact form'}</strong><em>Replies during clinic hours</em></span></a>
 
@@ -196,7 +200,7 @@ export default function ContactPage() {
 
             <label>Phone number<input name="phone" type="tel" autoComplete="tel" placeholder="+961 phone number" maxLength={40} /></label>
 
-            <label>Service interest<span className="select-wrap"><select name="service" defaultValue=""><option value="">Select a service</option>{services.map(service => <option key={service.id}>{service.name}</option>)}<option>Other</option></select><ChevronDown size={16} /></span></label>
+            <label>Service interest<span className="select-wrap"><select name="service" defaultValue=""><option value="">Select a service</option>{services.map(service => <option key={service.id} value={service.name}>{service.name}</option>)}<option value="Other">Other</option></select><ChevronDown size={16} /></span></label>
 
 
 

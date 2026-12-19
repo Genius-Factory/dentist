@@ -6,9 +6,9 @@ export function formatAppointmentDate(value) {
   return `${date.getDate()} ${month}, ${date.getFullYear()}`
 }
 
-export function formatAppointmentTime(value) {
+export function formatAppointmentTime(value, language = 'en-US') {
   if (!value) return 'Time not set'
   const [hours, minutes] = value.split(':').map(Number)
   if (!Number.isInteger(hours) || hours < 0 || hours > 23 || !Number.isInteger(minutes) || minutes < 0 || minutes > 59) return value
-  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit', hour12: true })
 }

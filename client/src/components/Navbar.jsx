@@ -10,6 +10,7 @@ import { locales, useLocale } from '../contexts/LocaleContext'
 export default function Navbar() {
   const { user } = useUser()
   const { language, setLanguage, t } = useLocale()
+  const brandName = language === 'ar' ? 'عيادة الأسنان' : t('Dentist')
   const { getToken } = useAuth()
   const role = normalizeRole(user?.publicMetadata?.role)
   const isAdmin = ['admin', 'superadmin'].includes(role)
@@ -66,7 +67,7 @@ export default function Navbar() {
   const labelClass = 'whitespace-nowrap lg:max-w-0 lg:overflow-hidden lg:opacity-0 lg:transition-all lg:duration-200 lg:group-hover/sidebar:max-w-40 lg:group-hover/sidebar:opacity-100'
 
   const navLinks = (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-h-0 flex-col gap-1 overflow-y-auto">
       <Link
         to="/"
         onClick={() => setMobileOpen(false)}
@@ -154,7 +155,7 @@ export default function Navbar() {
   )
 
   const accountControls = (
-    <div className="border-t pt-4">
+    <div className="shrink-0 border-t pt-4">
       <button
         type="button"
         onClick={() => setIsDarkMode((enabled) => !enabled)}
@@ -172,13 +173,13 @@ export default function Navbar() {
             <button type="button" onClick={() => setLanguageOpen((open) => !open)} aria-label="Choose language" aria-expanded={languageOpen} className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-2 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
               <Globe2 size={15} /><span>{locales.find((item) => item.code === language)?.native || 'English'}</span><ChevronDown size={13} />
             </button>
-            {languageOpen && <div role="menu" aria-label="Language" className="absolute bottom-full left-0 z-50 mb-2 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white p-1 shadow-xl dark:border-slate-600 dark:bg-slate-800">
+            {languageOpen && <div role="menu" aria-label="Language" className="absolute bottom-full start-0 z-50 mb-2 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white p-1 shadow-xl dark:border-slate-600 dark:bg-slate-800">
               {locales.map((item) => <button key={item.code} type="button" role="menuitemradio" aria-checked={language === item.code} onClick={() => { setLanguage(item.code); setLanguageOpen(false) }} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm text-gray-700 transition hover:bg-blue-50 dark:text-slate-100 dark:hover:bg-slate-700">
                 <span>{item.native} <span className="text-xs text-gray-400 dark:text-slate-400">({item.label})</span></span>{language === item.code && <Check size={16} className="text-blue-600 dark:text-blue-400" />}
               </button>)}
             </div>}
           </div>
-          <span className="hidden text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full capitalize md:group-hover/sidebar:inline-block">{role}</span>
+          <span className="hidden text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full capitalize md:group-hover/sidebar:inline-block">{t(role)}</span>
         </div>
       </SignedIn>
       <SignedOut>
@@ -199,8 +200,9 @@ export default function Navbar() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b bg-white px-4 shadow-sm lg:hidden">
-        <Link to="/" className="text-lg font-bold text-blue-700">
-          Dentist
+        <Link to="/" className="flex items-center gap-2 text-lg font-bold text-blue-700">
+          <img src="/dentist.png" alt="" className="h-8 w-8 shrink-0" />
+          <span className="sr-only min-[400px]:not-sr-only">{brandName}</span>
         </Link>
         <div className="flex items-center gap-2">
           <SignedIn>
@@ -209,7 +211,7 @@ export default function Navbar() {
               <button type="button" onClick={() => setLanguageOpen((open) => !open)} aria-label="Choose language" aria-expanded={languageOpen} className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-2 text-xs font-semibold text-gray-700 shadow-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
                 <Globe2 size={15} /><span>{locales.find((item) => item.code === language)?.native || 'English'}</span><ChevronDown size={13} />
               </button>
-              {languageOpen && <div role="menu" aria-label="Language" className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white p-1 shadow-xl dark:border-slate-600 dark:bg-slate-800">
+              {languageOpen && <div role="menu" aria-label="Language" className="absolute end-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white p-1 shadow-xl dark:border-slate-600 dark:bg-slate-800">
                 {locales.map((item) => <button key={item.code} type="button" role="menuitemradio" aria-checked={language === item.code} onClick={() => { setLanguage(item.code); setLanguageOpen(false) }} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-blue-50 dark:text-slate-100 dark:hover:bg-slate-700"><span>{item.native} <span className="text-xs text-gray-400 dark:text-slate-400">({item.label})</span></span>{language === item.code && <Check size={16} className="text-blue-600 dark:text-blue-400" />}</button>)}
               </div>}
             </div>
@@ -226,12 +228,12 @@ export default function Navbar() {
         </div>
       </header>
 
-      <aside className="group/sidebar fixed inset-y-0 left-0 z-40 hidden w-20 flex-col overflow-visible border-r bg-white px-4 py-5 shadow-sm transition-[width] duration-200 hover:w-64 lg:flex">
+      <aside className="group/sidebar fixed inset-y-0 start-0 z-40 hidden w-20 flex-col overflow-visible border-e bg-white px-4 py-5 shadow-sm transition-[width] duration-200 hover:w-64 lg:flex">
         <Link to="/" className="mb-8 flex items-center gap-3 px-2 text-xl font-bold text-blue-700">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-base text-white">D</span>
-          <span className={labelClass}>Dentist</span>
+          <img src="/dentist.png" alt="" className="h-9 w-9 shrink-0" />
+          <span className={labelClass}>{brandName}</span>
         </Link>
-        <nav className="flex flex-1 flex-col justify-between">
+        <nav className="flex min-h-0 flex-1 flex-col justify-between">
           {navLinks}
           {accountControls}
         </nav>

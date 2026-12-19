@@ -397,7 +397,7 @@ function PatientDetails({ forceCreate }) {
 
   if (mode === 'edit' || mode === 'create') {
     return (
-        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full min-w-0 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
         <button onClick={() => setMode('view')} className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-slate-900"><ArrowLeft size={18} /> Patient Details</button>
         <ProfileForm initialProfile={mode === 'create' ? emptyPatientProfile : selectedProfile || emptyPatientProfile} onCancel={() => setMode('view')} onRemovePicture={removeProfilePicture} onSave={saveProfile} onSavePicture={saveProfilePicture} />
       </div>
@@ -430,7 +430,7 @@ function PatientDetails({ forceCreate }) {
   const isSelectedMinor = Number.isInteger(selectedAge) && selectedAge < 18
 
   return (
-    <div className="patient-details-page mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-6 py-4 sm:px-2 sm:py-8 lg:px-4">
+    <div className="patient-details-page mx-auto flex w-full min-w-0 flex-col gap-6 px-4 py-4 sm:px-6 sm:py-8 lg:px-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <button onClick={() => navigate(-1)} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-slate-900"><ArrowLeft size={18} /> Back</button>

@@ -15,8 +15,8 @@ export default function ServiceCard({ service, onLearnMore, placeholderImage }) 
         <p>{service.description}</p>
         {service.dentists?.length > 0 && <p><strong>Dentists</strong> · {service.dentists.map(d => d.name).join(', ')}</p>}
         <div className="service-card-meta">
-          <span><Clock3 size={16} aria-hidden="true" /> {service.duration}</span>
-          <strong>{service.price === 0 ? 'Free' : `From $${service.price}`}</strong>
+          <span><Clock3 size={16} aria-hidden="true" /> {service.duration} min</span>
+          <strong>{service.price === 0 ? 'Free' : <>{'From'} ${service.price}</>}</strong>
         </div>
         <button type="button" className="service-learn-button" onClick={() => onLearnMore(service)} aria-label={`Learn more about ${service.title}`}>
           Learn more <ArrowUpRight size={16} aria-hidden="true" />

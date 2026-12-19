@@ -127,7 +127,7 @@ function ClientBookedPage() {
 
   return (
     <div className="min-h-full">
-      <main className="appointments-page mx-auto my-5 flex max-w-6xl flex-col gap-6 px-4 py-6 sm:my-8 sm:gap-8 sm:px-7 sm:py-8">
+      <main className="appointments-page flex flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-7 sm:py-8">
       <div className="appointments-page-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="appointments-eyebrow">YOUR CARE</p>

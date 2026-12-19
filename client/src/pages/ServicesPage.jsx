@@ -26,7 +26,7 @@ function catalogueService(service) {
     ...service,
     title: name,
     details: service.description || 'Ask our team about this service and the care options available to you.',
-    duration: `${service.duration} min`,
+    duration: String(service.duration),
     price: Number(service.price) || 0,
     image: service.imageUrl || service.image || service.photoUrl || service.photo || placeholderServiceImage,
     imageAlt: service.imageAlt || `${name} dental service`,
@@ -125,7 +125,7 @@ export default function ServicesPage() {
           {categories.map((category) => <button type="button" key={category} onClick={() => setSelectedCategory(category)} className={selectedCategory === category ? 'is-active' : ''} aria-pressed={selectedCategory === category}>{category}</button>)}
         </div>}
         {!loading && !error && categories.length > 2 && <p role="status" className="mb-4 text-sm text-slate-500">Showing {visibleServices.length} {selectedCategory === 'All Services' ? '' : `${selectedCategory} `}{visibleServices.length === 1 ? 'service' : 'services'}{selectedCategory === 'All Services' ? ' across all categories.' : '.'}</p>}
-        {loading ? <div className="services-empty"><LoaderCircle className="mx-auto animate-spin" size={32} /><h3>Loading services</h3><p>Getting the clinic&apos;s current service catalogue.</p></div> : error ? <div className="services-empty"><SmilePlus size={32} /><h3>Services are unavailable</h3><p>{error}</p></div> : visibleServices.length ? <ServiceCarousel key={selectedCategory} services={visibleServices} onLearnMore={setSelectedService} placeholderImage={placeholderServiceImage} className={categories.length <= 2 ? 'mt-6' : ''} /> : <div className="services-empty"><SmilePlus size={32} /><h3>No services found</h3><p>Try another category to explore our complete range of care.</p></div>}
+        {loading ? <div className="services-empty"><LoaderCircle className="mx-auto animate-spin" size={32} /><h3>Loading services</h3><p>Getting the clinic’s current service catalogue.</p></div> : error ? <div className="services-empty"><SmilePlus size={32} /><h3>Services are unavailable</h3><p>{error}</p></div> : visibleServices.length ? <ServiceCarousel key={selectedCategory} services={visibleServices} onLearnMore={setSelectedService} placeholderImage={placeholderServiceImage} className={categories.length <= 2 ? 'mt-6' : ''} /> : <div className="services-empty"><SmilePlus size={32} /><h3>No services found</h3><p>Try another category to explore our complete range of care.</p></div>}
       </section>
 
       <section className="appointment-banner" aria-labelledby="appointment-title">
@@ -143,7 +143,7 @@ export default function ServicesPage() {
       {selectedService && <div className="service-modal-backdrop" role="presentation" onMouseDown={() => setSelectedService(null)}><section className="service-modal" role="dialog" aria-modal="true" aria-labelledby="service-modal-title" onMouseDown={(event) => event.stopPropagation()}>
         <button type="button" className="service-modal-close" onClick={() => setSelectedService(null)} aria-label="Close service details"><X size={20} /></button>
         <img src={selectedService.image} alt={selectedService.imageAlt} />
-        <div className="service-modal-copy"><p className="section-label">{selectedService.category}</p><h2 id="service-modal-title">{selectedService.title}</h2><p>{selectedService.details}</p><ServiceDentistsCarousel key={selectedService.id} doctors={selectedService.dentists || []} /><div><span><Check size={17} /> {selectedService.duration}</span><strong>Starting from ${selectedService.price}</strong></div><Link to={`/reservation?serviceId=${encodeURIComponent(selectedService.id)}`} onClick={() => setSelectedService(null)}>Book this service <ChevronRight size={17} /></Link></div>
+        <div className="service-modal-copy"><p className="section-label">{selectedService.category}</p><h2 id="service-modal-title">{selectedService.title}</h2><p>{selectedService.details}</p><ServiceDentistsCarousel key={selectedService.id} doctors={selectedService.dentists || []} /><div><span><Check size={17} /> {selectedService.duration} min</span><strong><span>Starting from</span> ${selectedService.price}</strong></div><Link to={`/reservation?serviceId=${encodeURIComponent(selectedService.id)}`} onClick={() => setSelectedService(null)}>Book this service <ChevronRight size={17} /></Link></div>
       </section></div>}
     </div>
   )

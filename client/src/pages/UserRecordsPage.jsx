@@ -164,7 +164,7 @@ export default function UserRecordsPage() {
   if (!canManageRecords) return <Navigate to="/" replace />
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-sky-700"><Users size={20} /><span className="text-sm font-semibold">Database</span></div>
